@@ -56,7 +56,7 @@ target_claude="$script_dir/.claude"
 target_skills="$script_dir/skills"
 target_zoo="$script_dir/.zoo"
 
-managed_skill_names=(zoo terse linus)
+managed_skill_names=(zoo)
 managed_skill_prefixes=(zoo)
 
 require_dir() {

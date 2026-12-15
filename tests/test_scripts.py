@@ -55,6 +55,17 @@ class ScriptTests(unittest.TestCase):
         self.assertEqual((self.project / '.codex/agents/custom.toml').read_text(), 'keep codex agent')
         self.assertEqual((self.project / '.claude/skills/custom/SKILL.md').read_text(), 'custom')
 
+    def test_install_preserves_project_owned_skills(self):
+        self.install()
+        self.assertTrue((ROOT / 'optional-skills/linus/SKILL.md').is_file())
+        self.assertTrue((self.project / '.agents/skills/zoo-init/references/writing-style.md').is_file())
+        for name in ('terse', 'linus'):
+            self.assertFalse((self.project / '.agents/skills' / name).exists())
+            write(self.project, f'.agents/skills/{name}/SKILL.md', 'project voice')
+        self.install()
+        for name in ('terse', 'linus'):
+            self.assertEqual((self.project / '.agents/skills' / name / 'SKILL.md').read_text(), 'project voice')
+
     def test_claude_only_moves_all_skills(self):
         write(self.project, '.claude/skills/custom/SKILL.md')
         write(self.project, '.claude/skills/.hidden', 'hidden')
@@ -105,6 +116,8 @@ class ScriptTests(unittest.TestCase):
     def test_update_uses_only_shared_skills_and_skips_registered_agents(self):
         write(self.project, '.agents/skills/zoo/SKILL.md', 'shared')
         write(self.project, '.agents/skills/custom/SKILL.md', 'do not import')
+        write(self.project, '.agents/skills/terse/SKILL.md', 'do not import')
+        write(self.project, '.agents/skills/linus/SKILL.md', 'do not import')
         write(self.project, '.claude/skills/zoo/SKILL.md', 'wrong source')
         write(self.project, '.claude/agents/zoo-reviewer.md', 'claude agent')
         write(self.project, '.codex/agents/zoo-reviewer.toml', 'codex agent')
@@ -126,6 +139,8 @@ class ScriptTests(unittest.TestCase):
                 self.assertFalse((target / '.claude/skills').exists())
                 self.assertFalse((target / 'skills/zoo-retired').exists())
                 self.assertFalse((target / 'skills/custom').exists())
+                self.assertFalse((target / 'skills/terse').exists())
+                self.assertFalse((target / 'skills/linus').exists())
                 self.assertTrue((target / 'skills/retained/SKILL.md').exists())
                 self.assertFalse((target / '.codex/agents/zoo-reviewer.toml').exists())
                 self.assertFalse((target / '.claude/agents/zoo-reviewer.md').exists())

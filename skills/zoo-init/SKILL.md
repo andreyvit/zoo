@@ -17,7 +17,8 @@ Research first: root agent instructions, docs dirs, layout, build/test/browser h
 
 After research, follow existing repo conventions and ask only about missing or conflicting preferences. Show full example paths (e.g. `.spec/YYYYMMDD-taskslug.md`, not `.spec/YYYYMMDD`) and include any existing repo choice alongside these defaults:
 
-- Writing style: recommend and ask before installing Zoo writing style machine-wide for all agents.
+- Check each installed agent’s global instructions for writing guidance equivalent to `references/writing-style.md`. If any agents lack it, offer to install it for those agents only. Reuse the user’s existing writing guidance when available. Ask before changing anything.
+- Offer Linus Torvalds voice separately unless the user already has it. Show a sample and explain that it applies across projects. If the user opts in, append `references/linus-voice.md` to their global instructions using the same shared-file rules. Never install it twice.
 - Recommend saving specs in `.spec/YYYYMMDD-taskslug.md` and committing them at squash. Offer agent-local storage outside the repo instead.
 
 The spec choice determines where to keep research and screenshots. Don’t ask separately.
@@ -25,11 +26,11 @@ The spec choice determines where to keep research and screenshots. Don’t ask s
 - Committed specs: gitignore `/.zoo-scratch/`. Use `.zoo-scratch/YYYYMMDD-taskslug/research.md` and `.zoo-scratch/YYYYMMDD-taskslug/screenshots/`. Screenshot links in committed specs work only on the originating machine.
 - Agent-local specs: keep `research.md` and `screenshots/` beside each spec in its own task directory. Leave the repo free of scratch files.
 
-If user agreed to writing style, install on their machine, not in repo:
-- Text: `references/writing-style.md`.
-- One source file: user's dotfiles repo if they have one, else `~/.config/agents/USER-LOCAL-AGENTS.md`. Ask.
-- Symlink source into global instructions of every agent installed: Codex `$CODEX_HOME/AGENTS.md` (usually `~/.codex/AGENTS.md`), Claude Code `~/.claude/CLAUDE.md`, Grok `~/.grok/AGENTS.md`, Antigravity `~/.gemini/AGENTS.md`, OpenCode `~/.config/opencode/AGENTS.md`. Other agents: look up their global instructions path.
-- Target exists and nonempty: never overwrite. Show it; ask: append the text, or skip.
+Use one shared global instructions file for all agents unless they have distinct instructions. With approval, symlink missing or empty global instruction paths to that file.
+
+- Reuse an existing shared file. Otherwise ask where to keep it. Suggest the user’s dotfiles repo or `~/.config/agents/USER-LOCAL-AGENTS.md`. Use `references/writing-style.md` if the user has no writing guidance.
+- Preserve distinct instructions. Never overwrite a nonempty file. Show it and ask whether to append the writing guidance or skip it. If agents share a file, name all affected agents and ask once.
+- Global paths: Codex `$CODEX_HOME/AGENTS.md` (usually `~/.codex/AGENTS.md`), Claude Code `~/.claude/CLAUDE.md`, Grok `~/.grok/AGENTS.md`, Antigravity `~/.gemini/AGENTS.md`, OpenCode `~/.config/opencode/AGENTS.md`. Other agents: look up their global instructions path.
 - Report paths linked and skipped. Loads in new sessions only.
 - Repo CLAUDE.md / AGENTS.md: remove `Load terse skill` lines if any.
 

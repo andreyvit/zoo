@@ -109,6 +109,8 @@ This repository stores the published skills in [`skills/`](skills/). The install
 
 To import changes from a project, run `./update.sh /path/to/project codex claude` (add `zoo` to import project guidance). Either `codex` or `claude` imports shared skills from the project’s `.agents/skills` into this repository’s `skills/` (`claude` also syncs `.claude/commands` when `.claude` is present); registered agents are not imported. The Zoo repository does not keep a `.claude/skills` copy.
 
+To use the optional [Linus skill](optional-skills/linus/SKILL.md), copy `optional-skills/linus/` into your agent’s skills directory.
+
 ### Running a task
 
 1. **You:** Say `<task> with /zoo` or `<task>, do with Zoo`, or just `/zoo <task>`. For a bug fix, say `Investigate <problem> with Zoo`; “investigate” makes Zoo explore the problem deeply and not assume that a code fix is necessarily the right solution.

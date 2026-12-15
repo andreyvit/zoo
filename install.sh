@@ -26,7 +26,7 @@ if [[ "$source_abs" == "$target_abs" ]]; then
   exit 1
 fi
 
-managed_skill_names=(zoo terse linus)
+managed_skill_names=(zoo)
 managed_skill_prefixes=(zoo)
 managed_agent_prefixes=(zoo)
 
