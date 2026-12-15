@@ -1,54 +1,54 @@
 ---
 name: zoo-init
-description: Initialize repo-local .zoo customization files for Zoo from real repository research. Use when setting up Zoo customization for a repository.
+description: Set up or upgrade Zoo for a repository.
 ---
 
-Follow `.zoo/zoo.md` and file at `$ZOO_LOCAL_MD` if exists
-
-Standalone chat at boundaries (actual spec path/round): `Zoo init start (.spec/example.md) r0`, then `Zoo init finished (.spec/example.md) r0` or `Zoo init failed (.spec/example.md) r0: <reason>`. Standalone without a spec: `(no spec) r?`.
+Standalone: load overrides per Zoo.
 
 Create concise repo-local Zoo guidance. No placeholders.
 
-Codex only: before continuing, ensure global Codex config (`$CODEX_HOME/config.toml`, usually `~/.codex/config.toml`) contains `default_mode_request_user_input = true` under `[features]`. Required for `request_user_input` tool to work outside of planning mode. If added during running session and the tool stays unavailable, start a new turn/thread or ask user restart Codex. Bail without this tool available.
+Remove legacy `zoo-*` subagent definitions from the repo’s `.codex/agents/` and `.claude/agents/`. Zoo delegates through the host.
 
-Research first: root agent instructions, docs dirs, layout, build/test/browser harness, commit/review/docs/proposal/release conventions.
+Whenever you need user input or approval, ALWAYS use the host’s Ask User tool. Show context and proposals in chat first. Ask in chat only if the tool is unavailable. If unavailable in Codex, recommend enabling `default_mode_request_user_input = true` under `[features]` in `~/.codex/config.toml`.
 
-After research, ask user with `request_user_input` / AskUserQuestion, give option for their existing value if different from recommended value:
-- do they want to use terse messages style, recommend yes.
-- spec (aka task) file path, recommend `.spec/YYYYMMDD-taskslug.md`
-- should spec files be committed or gitignored, recommend commit
-- evidence dir (screenshots and example files), recommend `.tasks/YYYYMMDD-taskslug-evidence/`
-- should evidence be git tracked or gitignored, recommend ignore
-- research path, recommend `.tasks/YYYYMMDD-taskslug-research.md`
-- should research be git tracked or gitignored, recommend ignore
-- proposals path, recommend `.proposals/YYYYMMDD-title.md`
-- archived proposals path, recommend `archived/` under chosen proposals dir
-- mistake log path, recommend `.ai-mistakes.md`, give option to have none
+When you have a clear recommendation, offer one approval option. Let the user explain objections in free text. Offer multiple choices only when you need the user to choose among genuinely viable options.
 
-NB: when asking for paths, give full example (`.spec/YYYYMMDD-taskslug.md`), not prefix (`.spec/YYYYMMDD`).
+Research first: root agent instructions, docs dirs, layout, build/test/browser harness, commit/review/docs/ticket/release conventions.
 
-If user agreed to terse style, load terse skill immediately, and add at the start of CLAUDE.md and AGENTS.md (whichever exist): `Load terse skill for voice in all messages incl between tool calls.`
+After research, follow existing repo conventions and ask only about missing or conflicting preferences. Show full example paths (e.g. `.spec/YYYYMMDD-taskslug.md`, not `.spec/YYYYMMDD`) and include any existing repo choice alongside these defaults:
+
+- Writing style: recommend and ask before installing Zoo writing style machine-wide for all agents.
+- Recommend saving specs in `.spec/YYYYMMDD-taskslug.md` and committing them at squash. Offer agent-local storage outside the repo instead.
+
+The spec choice determines where to keep research and screenshots. Don’t ask separately.
+
+- Committed specs: gitignore `/.zoo-scratch/`. Use `.zoo-scratch/YYYYMMDD-taskslug/research.md` and `.zoo-scratch/YYYYMMDD-taskslug/screenshots/`. Screenshot links in committed specs work only on the originating machine.
+- Agent-local specs: keep `research.md` and `screenshots/` beside each spec in its own task directory. Leave the repo free of scratch files.
+
+If user agreed to writing style, install on their machine, not in repo:
+- Text: `references/writing-style.md`.
+- One source file: user's dotfiles repo if they have one, else `~/.config/agents/USER-LOCAL-AGENTS.md`. Ask.
+- Symlink source into global instructions of every agent installed: Codex `$CODEX_HOME/AGENTS.md` (usually `~/.codex/AGENTS.md`), Claude Code `~/.claude/CLAUDE.md`, Grok `~/.grok/AGENTS.md`, Antigravity `~/.gemini/AGENTS.md`, OpenCode `~/.config/opencode/AGENTS.md`. Other agents: look up their global instructions path.
+- Target exists and nonempty: never overwrite. Show it; ask: append the text, or skip.
+- Report paths linked and skipped. Loads in new sessions only.
+- Repo CLAUDE.md / AGENTS.md: remove `Load terse skill` lines if any.
 
 Create `.zoo/`, create new files under it; merge new research if files already exist;
-- `.zoo/zoo.md`: zoo dirs (specs, proposals, tasks), how to run tests, mistake log path, ticket tools
-- `.zoo/review.md`: review config every review skill reads: the scout command if the repo has one (label it `Scout:`; see zoo-tweak-reviews), review-wide rules (e.g. what to do when a scout check is wrong)
+- `.zoo/zoo.md`: storage and commit rules for specs, research and screenshots, format/lint and full-validation commands, ticket tools
+- `.zoo/review.md`: review config every Zoo review reads: the scout command if the repo has one (label it `Scout:`; see zoo-tweak-reviews), review-wide rules (e.g. what to do when a scout check is wrong)
 - `.zoo/planning.md`: pointers to planning docs if any (e.g. product, architecture info)
-- `.zoo/testing.md`: pointers to test writing docs if any
+- `.zoo/testing.md`: pointers to test writing docs if any, relevant-test and full-validation commands
 - `.zoo/coding.md`: pointers to coding/style docs if any
 - `.zoo/browser.md`: pointers to harness info, how to run app for browser testing, tunnel/callback rules
 - `.zoo/docs.md`: pointers to doc destinations, instructions, validation, terminology, audience
-- `.zoo/task-start.md`: leave empty
-- `.zoo/subtask-start.md`: leave empty
-- `.zoo/task-finish.md`: leave empty
-- `.zoo/rebase.md`: leave empty
+- `.zoo/ticket-update.md`: who reads ticket updates, who does QA and how they check acceptance and regressions. Move ticket guidance here from `.zoo/closeout.md`. Keep other closeout rules there.
+- Create `task-start.md`, `subtask-start.md`, `task-finish.md` and `rebase.md` in `.zoo/` only when the repo has instructions for that step. Keep existing files.
 - `.zoo/push.md`: repo publish instructions (use git push, open PR, etc) if any
-- `.zoo/proposals.md`: proposal folder/naming/archive/statuses/rules
-- `.../MISTAKES.md`: initialize unless user refused
 
 Update `.gitignore` to ignore/unignore according to user choices.
 
-If any unknown files found under .zoo, list them and ask user if they want to delete. Legacy `planreview.md`, `codereview.md`, and question sections in `review.md` are known: keep them for zoo-tweak-reviews to migrate.
+If you find legacy review files, questions, configuration or scout CLI, run `zoo-tweak-reviews` to migrate them. List other unfamiliar files and ask whether to delete them.
 
-Check if commit skill exists; if not, ask if they want to create it (recommended); if yes, run zoo-hr skill in subagent.
+Check if commit skill exists; if not, ask if they want to create it (recommended); if yes, run zoo-hr skill in a delegate.
 
-Review questions live in the scout (a script that prints each review's questions). No scout: ask if they want one (recommended); if yes, run zoo-tweak-reviews. It mines review questions from the research above.
+Review questions live in the scout (a script that prints each review's questions). If you did not already run `zoo-tweak-reviews` above and the repo has no scout, ask if the user wants one (recommended); if yes, run `zoo-tweak-reviews` to mine review questions from the research above.

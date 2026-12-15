@@ -10,18 +10,16 @@ Illustrative output; summarize only changes present in the diff.
 
 **Production code:**
 
-- Add and use interval settings.
-  - Add `Settings.InvoiceRecoveryInterval`.
-    - In `integration.Build`, pass resolved interval to `AddHook` for `PullOrders1` as `RepeatInterval`.
-    - In `integration.BuildConfigurationForm`, add `forms.Select` with `pollingintervals.Options`.
-    - Add field `foo.Settings.InvoiceRecoveryInterval` of type `pollingintervals.Interval`.
-    - Add `Settings.invoiceRecoveryInterval`: `cmp.Or` field with `defaultInvoiceRecoveryInterval = pollingintervals.Hours12`.
-  - Same for `Settings.CatalogInterval`; default `Hours24`, hook `PullCatalog1`.
-  - Add enum `pollingintervals.Interval` as `int`.
-    - `Unconfigured = 0`; values from `Seconds30` through `Hours24`.
-    - `Interval.Duration()` returns corresponding `time.Duration`.
-    - SURPRISE `Interval.String()` returns labels such as “24 hours” and “15 minutes”.
-    - `pollingintervals.Options` defines `forms.Options`.
+- **Make invoice recovery polling configurable.** The default stays at 12 hours.
+  - In `integration.Build`, `AddHook` now passes the resolved interval to `PullOrders1` as `RepeatInterval` instead of a fixed `12 * time.Hour`.
+  - `integration.BuildConfigurationForm` adds a `forms.Select` using `pollingintervals.Options`.
+  - Add `foo.Settings.InvoiceRecoveryInterval` of type `pollingintervals.Interval`. `Settings.invoiceRecoveryInterval` uses `cmp.Or` to fall back to `defaultInvoiceRecoveryInterval` (`pollingintervals.Hours12`).
+- **Do the same for catalog polling.** `PullCatalog1` now uses `Settings.CatalogInterval` and defaults to `Hours24` (SURPRISE: without a setting, catalogs now refresh every 24 hours instead of 6).
+- **Add a shared interval type** for both settings.
+  - `pollingintervals.Interval` is an `int`. `Unconfigured = 0`. Choices range from `Seconds30` through `Hours24`.
+  - `Interval.Duration()` returns the corresponding `time.Duration`.
+  - `Interval.String()` returns labels like “24 hours” and “15 minutes” (SURPRISE: UI display strings instead of Go enum/duration names).
+  - `pollingintervals.Options` defines `forms.Options`.
 
 **Tests:**
 

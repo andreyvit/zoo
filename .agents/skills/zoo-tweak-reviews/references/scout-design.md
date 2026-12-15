@@ -3,26 +3,29 @@
 Scout = repo script that scripts every Zoo review. Prints numbered questions, many pointing at changed `path:line`; reviewer answers each.
 
 Example design for a Go repo. Other language: build scout in that language, adapt everything below.
-- Keep: output format, CLI (review skills rely on it), diff slicing, changed-line filter, file-group gates, check kinds, question rules, test format.
+- Keep: output format, CLI (Zoo reviews rely on it), diff slicing, changed-line filter, file-group gates, check kinds, question rules, test format.
 - Port mechanics: go/analysis + go/types → the language's parser and type checker (e.g. TypeScript compiler API, Python `ast` + a type checker, Roslyn; tree-sitter when no types). Analysis facts rely on Go's acyclic imports → cross-module summaries with a fixpoint, or a whole-program pass. Test strings → the language's multiline literals; backtick placeholder only if they can't hold backticks.
 - Names (`AskGo*`, `VerifyGo*`, `pass`, `Requires`) are Go-flavored; rename to fit.
 
 ## Goal
 
-- Holds ALL review questions: plain ones per mode, gated ones only when matching code changed. Skill fallback lists only for repos without scout.
+- Holds ALL review questions: plain ones per stage, gated low-level checks only when matching code changed and role is `detailed`.
 - Moves review knowledge into code: rules checked every gate, no reviewer reminding.
 - Never runs agents, never calls LLM, never prints diffs. Deterministic, seconds, tested.
 
 ## Command line
 
-`<scout> [-plan|-highlevel-plan] [-uber] [-since <ref>|upstream] [-v] [check names...]`
+`<scout> [-v] [-check <name>...] plan <default|detailed>`
+`<scout> [-v] [-check <name>...] <subtask|closeout> <default|detailed> <base>`
 
-- Mode; registration asks `IsPlanning()`, `IsHighLevelPlan()`, `IsLowLevelPlan()`, `IsUber()`:
-  - none: implementation review (zoo-code-review).
-  - `-highlevel-plan` while building high-level plan, `-plan` from low-level plan on: zoo-spec-review. Exclusive.
-  - `-uber` + plan flag: zoo-spec-uberreview. `-uber` alone: zoo-final-uberreview.
-- Scope: default uncommitted + untracked (skip active task file; binary/huge files path-only). `-since <ref>`: everything since ref. `-since upstream`: all unpushed (`@{upstream}`, else merge-base with origin default branch).
-- `-v`: stderr: changed file groups, spots per check. Check names: run only those.
+- Stage (required positional, no default); registration asks `IsPlan()`, `IsSubtask()`, `IsCloseout()`:
+  - `plan`: spec review without a code diff.
+  - `subtask`: subtask code review.
+  - `closeout`: final whole-changeset review (replaces old `-uber`).
+- Role (required positional, no default): `default` for general advisors (general stage-appropriate questions); `detailed` (`IsDetailed()`) for the detailed reviewer to add applicable low-level checks.
+- Base (required positional for `subtask` and `closeout`; forbidden for `plan`): Git ref or `upstream` (`@{upstream}`, else merge-base with origin default branch). Diffs `<base>` through the working tree including untracked files (skip active spec; binary/huge files path-only). Coordinator passes the subtask starting commit (`HEAD` only if all changes are uncommitted), normally `upstream` at closeout or an explicit ref.
+- Argument validation: reject missing or invalid arguments, and any extra scope/base argument for `plan`, with usage and a non-zero exit.
+- Optional flags: `-v` prints changed file groups and spots per check to stderr; `-check <name>` (repeatable) runs only named checks.
 - Output:
   ```
   Answer each item as:
@@ -38,13 +41,13 @@ Example design for a Go repo. Other language: build scout in that language, adap
   ```
   Nothing: exactly `NO QUESTIONS`. Spotless items first, registration order. One check+text grouped, sorted by first `path:line`, later ones `same q`.
 - Exit non-zero on errors (git failure, broken build, unknown check). Never print partial list as success.
-- Repo's `.zoo/review.md` `Scout:` line documents command, modes, range options.
+- Repo's `.zoo/review.md` `Scout:` line documents command and arguments.
 
 ## Pipeline
 
-Load diff → register checks (gates = plain booleans) → run spot sources → keep spots on changed lines → dedupe, group → print.
+Load diff (skipped for `plan`) → register checks (gates = plain booleans) → run spot sources → keep spots on changed lines → dedupe, group → print.
 
-Layout: main (flags, mode); core (register, run, filter); output; plain questions; check registration files by kind (text violations, typed-code violations, spot questions); file groups + table test; utils (diff, git, AST/analyzer, shared matchers, test format). Design doc, agent rules, rejected-checks list next to scout.
+Layout: main (flags, stage/role); core (register, run, filter); output; plain questions; check registration files by kind (text violations, typed-code violations, spot questions); file groups + table test; utils (diff, git, AST/analyzer, shared matchers, test format). Design doc, agent rules, rejected-checks list next to scout.
 
 Wiring:
 - Registration funcs take the scout; checks are closures over it: diff, file reader, pushed reader. Tests stub all three. Never call git from inside a check.
@@ -56,7 +59,7 @@ Wiring:
 Parse unified diff: `git diff <base>` with wide context (e.g. `-U12`: diff checks see nearby lines like a migration header), untracked files as all-added. Pin format against user git config: `-c diff.noprefix=false -c diff.mnemonicprefix=false --no-color --no-ext-diff`. Model: file {path, old path, deleted, hunks}; hunk {lines: op ` `/`+`/`-`, text, old line, new line}.
 
 Answers only two things:
-1. Which file groups changed: `IsModified(globs)`: any changed file (new or old path, deleted included) matches. Cached per list, logged by `-v`. Always false in planning modes: planning has no code changes.
+1. Which file groups changed: `IsModified(globs)`: any changed file (new or old path, deleted included) matches. Cached per list, logged by `-v`. Always false in `plan` stage: planning has no code diff.
 2. Which lines changed: per file, `+` line ranges ("added"), plus deletion anchors: each deletion-only change block anchors to next new-file line ("anchored"), so removing code re-asks nearby spots.
 
 Spot survival:
@@ -90,18 +93,18 @@ API:
 - `VerifyGo`, `VerifyGoAnalyzer`, `VerifyText(name, files, content, tests...)`: `Violation? <msg>` per spot.
 
 Rules:
-- Order: spec questions under `IsPlanning()`; shared questions (every mode); `if IsUber() { return }`; change questions under `IsModified(anyFiles)`; code questions under `IsModified(anyCodeFiles)`; whole-change invariants (`Holds? <invariant>`) under narrow groups; detailed checks.
-- Detailed check: `Files` required = gate. Runs only when `IsModified(Files)`, spots kept in those files. Never gate on mode.
+- Order: stage questions under `IsPlan()` / `IsSubtask()` / `IsCloseout()`; shared questions (every stage); `if !sc.IsDetailed() { return }`; change questions under `IsModified(anyFiles)`; code questions under `IsModified(anyCodeFiles)`; whole-change invariants (`Holds? <invariant>`) under narrow groups; detailed checks.
+- Detailed check: `Files` required = gate. Runs only for `detailed` when `IsModified(Files)`, spots kept in those files. Never gate on stage.
 - One call per check, code inline. Check-specific helpers: closures above call. Shared: utils.
 - Question: one static line, no location, no check name (pointer and printer add them). Violation messages static, so repeats group: never repeat what the pointer or its line shows (file name, value on that line); add only what they don't (another line, decoded value, the fix).
-- Precise spot sources first, broad last. Plain question only if every review of that mode should ask it; never restate a gated one.
+- Precise spot sources first, broad last. Plain question only if every review of that stage should ask it; never restate a gated one.
 - Disabled check: `if false { // Disabled: why }`.
 - No suppression comments. False positive: reviewer answers OK with why; recurring ones fixed in check code: narrower matcher, file exclusion, recognized idiom, changed fields only (skip realigned lines), pushed-state check. Rejected check ideas: list next to scout.
 
 Examples:
 
 ```go
-if sc.IsPlanning() {
+if sc.IsPlan() {
 	sc.Ask("Does the plan cover legacy data and rollback?")
 }
 if sc.IsModified(permissionDefFiles) {

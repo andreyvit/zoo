@@ -30,7 +30,7 @@
 - API docs content lives in `apidocs/`; viewer code lives in `apidocviewer/`; validate with `make apidocs`; preview with `go run ./cmd/firedocs`.
 - Internal technical docs go in `_ai/`; user manual content goes in `_readme/manual/`.
 - API docs should prefer "coupons" or "coupon codes" over "discount codes".
-- If a setting must default to an insane / undesirably inconsistent value to maintain compatibility, but we'd like to move new stores to a saner default in the future; or if adding a behavior that defaults off but should default on in the future; or in similar situations -- add it to .proposals/FUTURE-ROLLOUT.md so that we don't forget.
+- If compatibility forces a poor default or a new behavior should eventually default on, open a follow-up ticket for the rollout.
 
 ## Domain-Specific Planning
 

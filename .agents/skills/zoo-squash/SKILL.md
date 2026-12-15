@@ -1,32 +1,45 @@
 ---
 name: zoo-squash
-description: Prepare unpushed commits for pushing by squashing, formatting a patchset, or rewriting messages. Use only when explicitly asked to zoo-squash, squash, presquash, prepare unpushed commits for pushing, or squash/rewrite the unpushed set. Never invoke implicitly.
+description: Prepare unpushed commits for review. Propose a squash at Zoo closeout or on request. Rewrite only after user approval.
 ---
 
-Follow `.zoo/zoo.md` and file at `$ZOO_LOCAL_MD` if exists
+Standalone: load overrides per Zoo.
 
-Standalone chat at boundaries (actual spec path/round): `Zoo squash start (.spec/example.md) r0`, then `Zoo squash finished (.spec/example.md) r0` or `Zoo squash failed (.spec/example.md) r0: <reason>`. Standalone without a spec: `(no spec) r?`.
+Standalone chat at boundaries (actual spec path): `Zoo squash start (.spec/example.md)`, then `Zoo squash finished (.spec/example.md)` or `Zoo squash failed (.spec/example.md): <reason>`. Standalone without a spec: `(no spec)`.
 
-Receipt name follows the chosen action: `squash`, `format patchset`, or `update commit messages`. Resolve the approach before emitting its start. Patchset formatting emits nested `squash` receipts only if commits are squashed.
+Run when user explicitly asks, or to present the proposal only at the end of Zoo closeout. Follow commit skill if any, including when rewriting commits/messages.
 
-SQ requires completed squash in this round, all subtasks finished, and no later execution/finalization transition. New rounds invalidate SQ. No squash boolean; keep receipts out of the spec.
+Inspect unpushed commits and relevant uncommitted files. Exclude specs and screenshots unless the user or repo instructions say to commit them. Propose a patchset using the grouping rules below.
 
-Only when user explicitly asks. Follow commit skill if any, including when rewriting commits/messages.
+Collaborate with advisors to perfect commit grouping, subjects and bodies before showing the proposal to the user.
 
-Prepare unpushed commit set for pushing:
+In plain chat, show:
+- Original commits with IDs and verbatim subjects.
+- Proposed commits with exact subjects, mapping original commits and uncommitted files to each.
 
-1. List unpushed commit IDs and subjects explicitly, just in case.
-2. Ask user to choose squash/rewrite approach (Ask User tool) unless specified in prompt.
-3. Do the rewrite/commit if applicable. No backup branch; reflog exists. Never rewrite pushed or shared commits.
+Use the host’s Ask User tool for approval or adjustments. Ask in chat only if the tool is unavailable. Rewrite only after approval. Never rewrite pushed or shared commits. Rely on the reflog for recovery. Don’t create backup branches or tags.
 
-Approaches:
+Grouping rules:
 
-- Squash: squash into a single commit. Include existing in-scope spec and `MISTAKES.md` changes when present, and other relevant uncommitted/dirty files.
-- Format patchset: squash rework and bug fixes into the primary commit introducing that code, so the patchset builds up the functionality without false takes. Exception: bug fixes in pre-existing code stay separate. Exception: when rework cannot be squashed into the original commit because it depends on later changes, consider squashing those later changes together with the original commit; but if squash is undesirable (would put very different functionality/changes into a single commit), leave the rework separate too. Add a final commit if relevant changes exist (including spec).
-- Update messages: do not squash, but rewrite commit messages according to the rule below. Add a final commit if relevant changes exist (including spec).
+- If multiple totally separate tasks (unrelated user requests) are in the unpushed set, apply these rules to each task separately.
+- Ideally keep related work in a single commit until it gets too large (measured by affected files, concepts, or meaningful changes).
+- Separate commits for:
+  - fixing a bug that existed before the unpushed commits
+  - non-trivial refactors
+  - updates from external data sources
+- Squash together:
+  - rework (fold into the commit introducing that code so history has no false takes; if rework depends on later changes, fold those together unless it mixes unrelated work), plus (even slightly) related doc and instruction updates
+  - first usage of something introduced in another commit
+- Put docs, instructions, data and auxiliary files in the relevant commit. Put leftovers and any spec intended for Git in the final commit. Refresh commit hashes in `Code summary`.
+- Single commit: include all publishable changes. No WIP prefix.
+- Multiple commits: mark earlier commits WIP. Describe the entire changeset in the final commit. Flag an empty final commit in the proposal.
+- Only the final commit resolves a ticket, and only if fully fixed.
 
-WIP + final commit: the group's final closure commit contains just the spec and maybe other relevant files that did not fit elsewhere, but describes the entire changeset as if it was all squashed into this single commit; if a ticket is linked and entirely fixed, that commit Resolves/Fixes the ticket if the patchset indeed does. All other commits in the group are WIP; if a ticket is attached, they progress toward it, not resolve it. Single-commit feature: no extra final commit; fold leftovers into that commit. Nothing belongs in a final closure commit: ask.
+Verification:
 
-Do not add Squash activity or outcomes to the Zoo task/spec history or similar logs. If an unusually serious, reusable mistake warrants an entry, include it in the final commit so closeout stays clean.
+- Do NOT verify that interim commits build or work — best effort without verification.
+- The final state must work. No need to retest if the final tree is unchanged.
+
+Keep Git housekeeping out of the spec.
 
 If user asked to push, run zoo-push skill next; otherwise do NOT push.

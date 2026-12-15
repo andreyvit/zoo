@@ -1,6 +1,6 @@
 interface:
   display_name: "Zoo Ensure Safe Deploy"
-  short_description: "Find overlooked production failures"
-  default_prompt: "Use $zoo-ensure-safe-deploy for prolonged adversarial analysis of ways my unpushed commits could break production."
+  short_description: "Adversarial production-safety review of changes before deploy"
+  default_prompt: "Use $zoo-ensure-safe-deploy to audit these changes for production safety."
 policy:
   allow_implicit_invocation: false

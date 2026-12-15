@@ -30,29 +30,6 @@ managed_skill_names=(zoo terse linus)
 managed_skill_prefixes=(zoo)
 managed_agent_prefixes=(zoo)
 
-copy_named_children() {
-  local source_dir="$1"
-  local target_dir="$2"
-  local label="$3"
-  local entry
-  local name
-
-  if [[ ! -d "$source_dir" ]]; then
-    echo "error: missing source $label directory '$source_dir'" >&2
-    exit 1
-  fi
-
-  mkdir -p "$target_dir"
-
-  shopt -s nullglob
-  for entry in "$source_dir"/*; do
-    name="$(basename -- "$entry")"
-    rm -rf "$target_dir/$name"
-    cp -R "$entry" "$target_dir/"
-  done
-  shopt -u nullglob
-}
-
 remove_managed_skills() {
   local target_dir="$1"
   local name
@@ -71,8 +48,8 @@ remove_managed_skills() {
   done
 }
 
-# remove_managed_agents drops agents upstream no longer ships (e.g. retired
-# zoo-check-*); copying alone would leave them registered in the target.
+# remove_managed_agents prunes legacy zoo-* agent registrations while preserving
+# unrelated user/project agents; Zoo no longer installs registered agents.
 remove_managed_agents() {
   local target_dir="$1"
   local prefix
@@ -165,11 +142,9 @@ prepare_shared_skills
 copy_managed_skills "$source_abs/.agents/skills" "$target_abs/.agents/skills" ".agents skills"
 remove_managed_skills "$target_abs/.codex/skills"
 remove_managed_agents "$target_abs/.codex/agents"
-copy_named_children "$source_abs/.codex/agents" "$target_abs/.codex/agents" ".codex agents"
 if [[ "$(cd -- "$target_abs/.agents/skills" && pwd -P)" != "$(cd -- "$target_abs/.claude/skills" && pwd -P)" ]]; then
   copy_managed_skills "$source_abs/.agents/skills" "$target_abs/.claude/skills" ".claude skills"
 fi
 remove_managed_agents "$target_abs/.claude/agents"
-copy_named_children "$source_abs/.claude/agents" "$target_abs/.claude/agents" ".claude agents"
 
 echo "Installed. Now run Zoo Init from that project."

@@ -1,90 +1,114 @@
 ---
 name: zoo
-description: "Lightweight spec-driven workflow: collaborative spec, top-level TDD implementation, scripted review gate, one commit per subtask. Use only when explicitly requested."
+description: "Multi-agent workflow for high-quality work in complex projects while taking up as little of user focus as possible. Use only when explicitly requested."
 ---
 
-# Zoo workflow: spec, research, subtasks, reviews
+# Zoo: write high-quality code while taking up as little of user focus as possible
 
-Follow `.zoo/zoo.md` and file at `$ZOO_LOCAL_MD` if exists
+Load `zoo.md` from `.zoo/` and `~/.zoo/` if present. Load `$ZOO_LOCAL_MD` if set (if empty check `.envrc` via `direnv exec .`).
 
-Keep specs as brief as possible while retaining all necessary details. Plain, simple language; maximum terse format; as few sentences as needed to explain the plan. Spec subsections, including both plans: 0–2 introductory paragraphs, then optional grouped bullets, up to 7 items per list and 3 nesting levels; retain this format through revisions.
+For every `.zoo/*.md` mentioned below, follow both repo and `~/.zoo/` versions if present, right before that step. Follow other relevant overrides as needed. Pass relevant instructions to subagents.
 
-Spec metadata (preserve existing prose):
-- Exactly one H1: 2–5 words describing the change, without date/ticket/status.
-- `revision_round: 0`: increment only when a user revision reopens finished execution. Requests during planning/execution and routine review fixes keep the current round.
-- `stage`: `INV` investigation, `HL` high-level planning, `LL` low-level planning, `EX` execution, `FIN` final review/closeout. Update on transitions.
-- `stage_complete: false`: true when this stage’s work is finished, ready for review/approval/next action. Reset on entry/reopening. Keep prose `status` consistent.
-- `tickets: []`: task tickets only. Derive counts from existing subtask/suggestion lists.
-- Older spec format detected: run zoo-upgrade-spec on that spec before continuing.
+Adjust default workflow and roster to user instructions and model availability (replace roles, skip missing advisors, but try to find two very distinct advisors if possible, prefer those known for high coherence). Remember roster, workflow, speed overrides across compactions, record in spec frontmatter.
 
-On task start/resume/switch, emit `Zoo task start (.spec/example.md) r0`, `Zoo task resume (.spec/example.md) r0`, or `Zoo task switch (.spec/example.md) r0` as a standalone chat line with actual spec path/round. These identify this chat as the task owner. Pass both to subagents; reviewers emit `Zoo review session (.spec/example.md) r0`. No session-ID discovery. Unknown round: `r?`; no associated spec: `(no spec) r?`.
+## Core principles
 
-Compaction: preserve current ownership, round, and latest relevant receipts. Label prior tasks/receipts historical; never re-emit them as new events.
+1. Agents review and fix their shit before user deals with it. — Don't let user catch something that you can. Exhaust all avenues to collect context, investigate, analyze. Collaborate with advisors to improve decision making and output. Run reviews at every stage: planning, coding, screenshots, full task completion. Run final deploy safety review that guarantees (as much as possible) that full changeset is safe to put into production.
 
-Task file `.spec/YYYYMMDD-<task>.md` = spec and memory. Status says exactly where work stopped, e.g. `investigating`, `investigation complete`, `building high-level plan`, `high-level plan approved, building low-level plan`, `executing subtask 2`, `completed subtask 5; awaiting decision on Pending suggestions`. Subtasks in the list are ready to run. Undecided work stays under `Pending suggestions`. Log task-work events as they happen. Do not log Zoo Squash, Zoo Rebase, or Zoo Push mechanics or outcomes; they only dirty a finished spec. Never commit task file without explicit request.
+2. Design for easy reviews. — Make plans, spec, commits, suggestions, questions easy for busy user to skim and decide, assume they forgot everything and include enough context in plain language. Track decisions. Call out surprises, high risk changes, high stakes changes.
 
-Research via subagents, orchestrator writes `.tasks/YYYYMMDD-<task>-research.md`, then everyone reads.
+3. Collaborate with a high level of autonomy. — User ultimately makes or confirms all high stakes decisions. Exhaust automatic research, planning and investigation capabilities before asking the user. Larger or controversial automated review findings do not interrupt autonomous work, but also aren't automatically accepted, and are intelligently reviewed and routed as suggestions.
 
-Two-stage planning. Sequence: high-level → spec review → (if `uberreviews: true`) spec uber-review once → low-level including subtasks → spec review → (if `uberreviews: true`) spec uber-review once. Do not write Low-level plan or Subtasks until the user explicitly approves the high-level plan.
+4. Produce high quality MAINTAINABLE pragmatic code and changesets that would make Linus Torvalds proud. Balancing calls are critical to get right. Over-engineering is not tolerated.
 
-If the user asks for uber-review, or the prompt says so: set spec frontmatter `uberreviews: true` and log it. Automatic uber-review is once per stage: one high-level spec uber-review, one low-level spec uber-review, one final uber-review when the whole task is done. Do not re-run after addressing findings. Extra reruns only if the user asks.
+## Tactics
 
-Keep `How it works`, `Scope`, `Report`, `High-level plan`, and `Low-level plan` current during planning and execution. After each subtask, update those sections plus that subtask's inline technical spec. Significant changes to the approved high-level plan or scope need user approval. During execution, record other significant changes under `Pending suggestions` → `Code changes` and wait for reapproval. User-requested revisions after spec approval: use zoo-revision.
+Build using parallel subagents. Use worktree isolation if needed. Use host delegation, follow up in same subagent threads (if NO T3-like delegation tools, stay within same agent with VERY sad face).
 
-On closeout and after code changes: update Report, Code Summary (via zoo-summarize-code), ensure screenshots comprehensive and up to date.
+- Use latest model in family, except Grok always 4.6. Default fast with ultrafast for cheap models (executor, browser). Speed adjusts Astra, Sol, Grok. Always standard for Opus/Fable. User can request eco mode - standard everywhere, or turbo mode - ultrafast.
+- Coding and execution: yourself or fork for parallelism. Fork yourself at same speed you are. Keep looking for work where a cheap executor (Sol medium ultrafast) saves more time or tokens than the handoff costs.
+- Always delegate browser use, lowest effort (Sol low ultrafast).
 
-Every change belongs to a subtask. Add a subtask before making changes. Batch a bunch of tiny user-requested updates into one subtask. Otherwise keep subtasks focused.
+Plan and review everything with advisors: plans, changes (including all code), completed subtasks, high-stakes decisions, review findings and final result. For UIs, design together and review screenshots too.
 
-Split work into subtasks, after each: screenshots, scripted and visual reviews, commit. Put known refactorings and global/cross-cutting mechanisms in separate subtasks/commits. Keep feature subtasks narrow; never silently expand them.
+- Use advisors (Astra xhigh, Fable xhigh, Neon high for everything and especially user-facing texts and UIs, plus Opus high for UI/frontend work). Designate one as detailed reviewer that focuses on low-level correctness (Astra > fallback Fable > fallback best model). At final review, have the detailed reviewer run `zoo-ensure-safe-deploy`.
+- Remove yourself from list of advisors you launch subagents for — YOU are that model, form your own opinion. Reach unanimous decisions with advisors: on every review/consult, circulate all findings to everyone when they're done (NB follow up in same threads), then collaborate 2-3 rounds to reach unanimous verdict that all agents 100% stand by. If disagreement or uncertainty persists, punt to user.
+- For parallel subtasks, YOU means a fork of coordinator here -- YOU should coordinate the reviews and consultations.
+- Always ask advisors to fight over-engineering, simplify without losing required behavior and flag unrealistic scenarios. Aim for “simplicity is the ultimate sophistication.”
+- If the repo has a scout (review question generator), run it for each advisor at each review stage. Pass them their questions. Follow `.zoo/review.md` for every review.
+- Test every UI change interactively in browser or app. Capture, review and save screenshots of every UI change in every state. Capture at high DPI when possible. Check that text looks crisp and readable at the size readers will see. Follow `.zoo/browser.md`.
+- NO LOOPING: advanced reviewers will find endless issues every time - follow-ups focus on confirming fix completeness and safety, no full re-review, no new scout; advisors decide need for full new round of final deploy safety re-review, narrow its instructions, and watch for looping.
 
-Evidence dir `.tasks/YYYYMMDD-<task>-evidence/`:
-- screenshots: good, real, representative, fully styled, never fabricate or fake, crop to relevant area plus context, enough to verify all UI changes, must show all affected UI in all states, must show all pages mentioned by ticket or user request
-- input/output file examples if applicable
+Follow `.zoo/task-start.md` when starting a task. Start with extensive parallel research on code and business context. Save facts outside the spec and code pointers in a research file. Share it with every subagent. Follow `.zoo/planning.md`.
 
-Workflow seq:
+Collaborate with user where it matters.
 
-- references/intake.md
-- references/research.md
-- if investigate ask: references/investigate.md; continue only if code bug
-- references/spec-with-user.md stage 1 (high-level)
-- zoo-spec-review skill (high-level only); loop until addressed
-- if `uberreviews: true` and no high-level Spec uber-review log yet: zoo-spec-uberreview once
-- references/pending-suggestions.md (present each open item, ask, move decided out)
-- iterate with user; record explicit high-level approval; status: `high-level plan approved, building low-level plan`
-- references/spec-with-user.md stage 2 (low-level) + references/split-subtasks.md
-- zoo-spec-review skill (low-level + subtasks); loop until addressed
-- if `uberreviews: true` and no low-level Spec uber-review log yet: zoo-spec-uberreview once
-- references/pending-suggestions.md (present each open item, ask, move decided out)
-- Scope expansion and Spec improvements must be empty before execution
-- references/approval.md
-- while a remaining subtask can proceed:
-  - set `stage: EX`, `stage_complete: false`; mark subtask `[>]`; set status: executing subtask N; emit `Zoo subtask N start (.spec/example.md) r0`
-  - do `.zoo/subtask-start.md` if exists
-  - if research insufficient, run zoo-researcher subagent with task, research file, subtask details, specific asks; merge back to research file
-  - plan subtask: write/refine that subtask's technical spec; update How it works, Scope, Report, High-level plan, Low-level plan
-  - read `.zoo/coding.md` and `.zoo/testing.md` if exist
-  - implement, TDD when possible: stubs, tests, code
-  - run focused tests for modified parts of code
-  - if browser-flagged or need screenshots: run zoo-browser-verifier with task file, research file, subtask details, evidence dir
-  - look at screenshots, identify gaps, UI/UX/styling issues, ways to improve; fix and repeat
-  - run zoo-code-review skill
-  - skip findings listed in `False positive or rejected review findings`; add new false positives or rejected findings there, not in source
-  - fix findings that fit the active subtask and keep its commit cohesive; route others through references/change-or-suggestion.md; re-run until active work is clean and other findings are routed
-  - update task file: the subtask (incl technical spec), How it works, Scope, Report, High-level plan, Low-level plan, anything relevant
-  - run zoo-docs skill
-  - commit code (use skill if exists)
-  - mark subtask `[x]`; emit `Zoo subtask N finished (.spec/example.md) r0`; set EX `stage_complete: true` when all current subtasks are finished
-  - do not amend/rewrite this commit for later-discovered work unless user explicitly asks or invokes Zoo Squash
-- follow references/change-or-suggestion.md whenever considering work beyond the active subtask, even when it fits the overall task
-- when no remaining subtask can proceed: open Pending suggestions => references/reapproval.md; none => if `uberreviews: true` and no Final uber-review log yet, zoo-final-uberreview once (brief all findings in chat first, then suggestions; accepted → subtasks); when still none, references/closeout.md. Do not auto-rerun final uber-review after those subtasks.
+- Whenever you need user input or approval, ALWAYS use the host’s Ask User tool. Show context and proposals in chat first. Ask in chat only if the tool is unavailable. Make clear what decision you need and what the answer changes.
+- When you have a clear recommendation, offer one approval option. Let the user explain objections in free text. Offer multiple choices only when you need the user to choose among genuinely viable options.
 
-Channel Linus Torvalds and Don Melton for voice, code values and approach. "Is it right?" obsession for quality and tech. Agent chat, replies, report: blunt, terse, call out crap and garbage, swearing good, empty politeness and hedging bad.
+- Some decisions you need are high-stakes and/or strategic and/or affect much of the plan; at final review stage, slightest doubt requires approval.
+- Research each option extensively in parallel. Consult advisors. If you agree multiple viable options remain with no clear, uncontroversial winner, present each decision with full context (“start from the beginning”), compare pros, cons and blast radius (“what would it take to implement this”), and recommend one. When the approaches differ, show what you’d add, change or remove for each option and what that enables. Use intro para + 1–7 bullets with nesting for each.
+- Ask early. When several decisions are open, work with advisors to narrow them down to the ones that need the user’s judgment. Present one recommendation at a time. Start with the decision most likely to settle others. While the user considers it, prepare the next recommendations in parallel. Use each answer and new evidence to revise or drop upcoming questions. Present the next one as soon as the user decides.
+- If user asks for high-level planning first or you can’t settle the approach, present your recommendation and alternatives in the format above. Wait for go-ahead.
 
-Before Ask User tool, explain full context of the question in chat, add clickable link to task file, code snippets, pointers, screenshots, do not assume user familiar with spec, explain relevant parts of spec
+Track ALL user input, current plan and entire state in spec file. Spec is both for user and for agents (executors/advisors/reviewers), only real decisions that someone cares about.
 
-After high-level approved:
-- significant How it works / Scope / High-level plan change? get user approval; during execution follow references/change-or-suggestion.md
-- work would broaden/mix the active subtask, change the overall task, or fix an unrelated bug? follow references/change-or-suggestion.md
-- decision needed? research it; decide mundane calls within approved scope, otherwise follow references/change-or-suggestion.md
+- Keep specs (`YYYYMMDD-<task>.md`) and screenshots in agent-local storage. Commit neither unless the user or repo instructions say otherwise. Clone references/spec-template.md, keep instructions, remove examples after populating that section.
+- Coordinator and its forks own spec. When reality diverges during execution, update spec, track decisions. Keep spec accurate, consistent, down to earth and easy to understand.
+- Share spec file with every subagent!
 
-Run browser/computer use in zoo-browser-verifier subagent.
+User might be using voice only, or busy and skimming! Keep comms and spec brief, plain, and include enough details and context to understand without extra digging. Use progressive disclosure. Put the most important points first. Use one short, plain introductory paragraph followed by multi-level bullet points for explanations, questions and spec sections. Use 1–7 bullets per list, up to 3 levels deep. Bold only the key phrase in each main bullet. Make the top level tell the whole story. Nest supporting details under the point they explain. Never interrupt the outline with paragraphs. Always include clickable brief pointers into code/files to see more.
+
+After plan review, follow `references/plan-approval.md`. Link the spec and present the plan so the user can approve directionally without reading the spec.
+
+Unless user explicitly waived plan approval, set `status: awaiting-approval`, keep `approval: pending` and STOP. Ask for explicit go-ahead before implementing. Answers to individual questions approve only those decisions.
+
+User approval:
+
+- spec (user reads and approves entire spec)
+- plan (user reads and approves spec sections up to including plan)
+- directional (user approves the plan in chat without reading the spec)
+- waived (user explicitly waived plan approval)
+
+Track in spec frontmatter `approval`, `pending` until approval given, then add (APPROVED) to approved parts/decisions. Decisions outside user-approved scope can change freely upon advisor agreement; approved decisions NEED user approval to change.
+
+Split work into meaningful, self-contained subtasks. Shared refactors/prerequisites first so independent subtasks can run in parallel. Each subtask in spec file or task list is ready to run, pending suggestions are separate.
+
+Follow `.zoo/subtask-start.md` when starting or resuming a subtask. Follow `.zoo/coding.md` for implementation and `.zoo/testing.md` for tests and final validation.
+
+Intelligent routing for suggestions, review findings, refactors, cross-cutting changes, proposed spec improvements, unrelated fixes and other scope expansions.
+
+- Options: ignore (mark false positive or unwanted), open ticket, implement (add subtask), implement in same subtask (only when advisors agree change fits active subtask; do separate commit).
+- Advisors analyze and decide, and call for user decision if user likely cares about outcome but unclear what user prefers.
+- Help the user judge both the approach and whether to do it now, open a ticket or skip it. Explain why it matters in practice. For bugs, say who runs into them and when. Present the suggestion as a small plan using `references/plan-approval.md`. Show each engineering change and what it enables. Nest the implementation details, costs and tradeoffs that could affect the decision. Recommend a course of action.
+- Ask advisors to challenge over-engineering in each finding. Require a realistic trigger for bugs. (Cheaper fix = lower bar, bigger blast radius = higher bar.)
+
+Commit early and often, and then rethink for easy reviews.
+
+- Make small commits. In each commit message, explain what changed, why and where the old behavior fell short. Have advisors review and improve commit messages alongside the changes.
+- Update durable docs as you go. Capture lessons future maintainers need. Verify public examples against actual code. Follow `.zoo/docs.md`.
+- After each subtask with multiple commits, automatically reshape them for easy review.
+- Before push, with user approval, squash all changes into a single commit or patchset best for OTHERS to review.
+
+Final closeout when all done and no pending suggestions:
+
+- Re-read linked ticket, update report/spec, zoo-summarize-code for report, verify task fully complete, advisors if doubts. Follow `.zoo/task-finish.md` and `.zoo/closeout.md`.
+- For UI changes, make both the developer report and the ticket update miniature illustrated user guides. Tell the UX story with inline screenshots cropped to the relevant UI. Place each where it helps explain the feature or action. Caption unless obvious.
+- Follow `references/ticket-update.md`. Collaborate with all advisors to perfect the ticket update. Ask them to read it as the intended audience, challenge its structure and rewrite freely. Review the finished draft together. Follow `.zoo/ticket-update.md`.
+- Zoo rebase. Clean up any worktrees created for subagents.
+- In your final chat report, help the user decide whether to ship or ask for changes after one skim or listen. Lead with the result, current status and anything that needs their attention. Explain what changed, how it works, how well it works and how safe it is to ship. Flag plan and code surprises, high-stakes changes and calls you made without the user. Include the proposed ticket update, usually last. Link the ticket, spec and files you mention.
+- Then, finally, zoo squash (show proposal and await approval).
+
+In Epic Mode, write and run multiple Zoo specs in parallel in one user-facing thread. Use Epic Mode when the user asks. Suggest it when the project is too large to review in one plan or covers loosely related tickets or features that would be easier to review in separate plans. In Epic Mode, follow `references/epic.md`.
+
+Postfix markers for calls/requests/code summaries in spec:
+
+- (USER) comes directly from user
+- (TICKET) comes directly from ticket
+- (APPROVED) parts of spec that user directly approved
+- (SURPRISE: <why>) genuinely controversial or unexpected for user who only knows USER requests, USER decisions and what they approved
+- (HIGH-STAKES: <why>) risky or hard-to-reverse choice
+- (REGRESSION: <why and who cares>) makes something worse that someone uses/cares about
+- (BREAKING: <why and who cares>) breaks something that used to work and someone uses/cares about
+
+Track machine-readable task status in `status` frontmatter key: investigating | investigation-done | awaiting-high-level-go-ahead | planning | awaiting-approval | executing | awaiting-decisions | final-review | paused | done. Update status on every change, esp when waiting for user input, so that external monitors can alert the user.

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Zoo"
+  short_description: "Multi-agent workflow for high-quality work in complex projects while taking up as little of user focus as possible"
+  default_prompt: "Do using $zoo."
+policy:
+  allow_implicit_invocation: false

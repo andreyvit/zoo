@@ -141,27 +141,30 @@ if [[ "$update_codex" == true || "$update_claude" == true ]]; then
 fi
 
 if [[ "$update_codex" == true ]]; then
-  require_dir "$source_codex"
-  mkdir -p "$target_codex"
+  if [[ -d "$source_codex" && -d "$target_codex" ]]; then
+    source_codex_abs="$(cd -- "$source_codex" && pwd -P)"
+    target_codex_abs="$(cd -- "$target_codex" && pwd -P)"
+    ensure_distinct_dirs "$source_codex_abs" "$target_codex_abs" ".codex"
+  fi
 
-  source_codex_abs="$(cd -- "$source_codex" && pwd -P)"
-  target_codex_abs="$(cd -- "$target_codex" && pwd -P)"
-  ensure_distinct_dirs "$source_codex_abs" "$target_codex_abs" ".codex"
-
-  sync_optional_dir "$source_codex_abs/agents" "$target_codex_abs/agents"
-  remove_managed_skills "$target_codex_abs/skills"
+  remove_managed_skills "$target_codex/skills"
 fi
 
 if [[ "$update_claude" == true ]]; then
-  require_dir "$source_claude"
-  mkdir -p "$target_claude"
+  if [[ -d "$source_claude" ]]; then
+    if [[ -d "$target_claude" ]]; then
+      source_claude_abs="$(cd -- "$source_claude" && pwd -P)"
+      target_claude_abs="$(cd -- "$target_claude" && pwd -P)"
+      ensure_distinct_dirs "$source_claude_abs" "$target_claude_abs" ".claude"
+    fi
 
-  source_claude_abs="$(cd -- "$source_claude" && pwd -P)"
-  target_claude_abs="$(cd -- "$target_claude" && pwd -P)"
-  ensure_distinct_dirs "$source_claude_abs" "$target_claude_abs" ".claude"
-
-  sync_optional_dir "$source_claude_abs/agents" "$target_claude_abs/agents"
-  sync_optional_dir "$source_claude_abs/commands" "$target_claude_abs/commands"
+    if [[ -d "$source_claude/commands" ]]; then
+      mkdir -p "$target_claude"
+      sync_optional_dir "$source_claude/commands" "$target_claude/commands"
+    else
+      rm -rf "$target_claude/commands"
+    fi
+  fi
 fi
 
 if [[ "$update_zoo" == true ]]; then
