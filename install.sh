@@ -66,13 +66,12 @@ remove_managed_agents() {
 copy_managed_skills() {
   local source_dir="$1"
   local target_dir="$2"
-  local label="$3"
   local name
   local prefix
   local skill
 
   if [[ ! -d "$source_dir" ]]; then
-    echo "error: missing source $label directory '$source_dir'" >&2
+    echo "error: missing source skills directory '$source_dir'" >&2
     exit 1
   fi
 
@@ -139,11 +138,11 @@ prepare_shared_skills() {
 }
 
 prepare_shared_skills
-copy_managed_skills "$source_abs/.agents/skills" "$target_abs/.agents/skills" ".agents skills"
+copy_managed_skills "$source_abs/skills" "$target_abs/.agents/skills"
 remove_managed_skills "$target_abs/.codex/skills"
 remove_managed_agents "$target_abs/.codex/agents"
 if [[ "$(cd -- "$target_abs/.agents/skills" && pwd -P)" != "$(cd -- "$target_abs/.claude/skills" && pwd -P)" ]]; then
-  copy_managed_skills "$source_abs/.agents/skills" "$target_abs/.claude/skills" ".claude skills"
+  copy_managed_skills "$source_abs/skills" "$target_abs/.claude/skills"
 fi
 remove_managed_agents "$target_abs/.claude/agents"
 

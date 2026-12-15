@@ -86,7 +86,7 @@ class ScriptTests(unittest.TestCase):
         for tree, content in [('.agents', 'agents custom'), ('.claude', 'claude custom')]:
             self.assertEqual((self.project / tree / 'skills/custom/SKILL.md').read_text(), content)
             self.assertEqual((self.project / tree / 'skills/zoo/SKILL.md').read_text(),
-                             (ROOT / '.agents/skills/zoo/SKILL.md').read_text())
+                             (ROOT / 'skills/zoo/SKILL.md').read_text())
             self.assertFalse((self.project / tree / 'skills/zoo-retired').exists())
 
     def test_dangling_standard_link(self):
@@ -114,18 +114,19 @@ class ScriptTests(unittest.TestCase):
                 target = Path(self.temp.name) / '-'.join(flags)
                 target.mkdir()
                 shutil.copy2(ROOT / 'update.sh', target / 'update.sh')
-                write(target, '.agents/skills/zoo-retired/SKILL.md')
-                write(target, '.agents/skills/retained/SKILL.md')
+                write(target, 'skills/zoo-retired/SKILL.md')
+                write(target, 'skills/retained/SKILL.md')
                 write(target, '.codex/skills/zoo-retired/SKILL.md')
                 write(target, '.codex/agents/custom.toml', 'keep codex agent')
                 write(target, '.claude/agents/custom.md', 'keep claude agent')
                 subprocess.run(['bash', str(target / 'update.sh'), str(self.project), *flags],
                                check=True, capture_output=True, text=True)
-                self.assertEqual((target / '.agents/skills/zoo/SKILL.md').read_text(), 'shared')
+                self.assertEqual((target / 'skills/zoo/SKILL.md').read_text(), 'shared')
+                self.assertFalse((target / '.agents/skills').exists())
                 self.assertFalse((target / '.claude/skills').exists())
-                self.assertFalse((target / '.agents/skills/zoo-retired').exists())
-                self.assertFalse((target / '.agents/skills/custom').exists())
-                self.assertTrue((target / '.agents/skills/retained/SKILL.md').exists())
+                self.assertFalse((target / 'skills/zoo-retired').exists())
+                self.assertFalse((target / 'skills/custom').exists())
+                self.assertTrue((target / 'skills/retained/SKILL.md').exists())
                 self.assertFalse((target / '.codex/agents/zoo-reviewer.toml').exists())
                 self.assertFalse((target / '.claude/agents/zoo-reviewer.md').exists())
                 self.assertEqual((target / '.codex/skills/zoo-retired').exists(), 'codex' not in flags)
@@ -159,7 +160,7 @@ class ScriptTests(unittest.TestCase):
                 write(target, '.codex/agents/custom.toml', 'keep')
                 subprocess.run(['bash', str(target / 'update.sh'), str(self.project), *flags],
                                check=True, capture_output=True, text=True)
-                self.assertEqual((target / '.agents/skills/zoo/SKILL.md').read_text(), 'shared')
+                self.assertEqual((target / 'skills/zoo/SKILL.md').read_text(), 'shared')
                 self.assertEqual((target / '.claude/commands/old.md').read_text(), 'keep command')
                 self.assertEqual((target / '.claude/agents/custom.md').read_text(), 'keep')
                 self.assertEqual((target / '.codex/agents/custom.toml').read_text(), 'keep')
@@ -168,8 +169,9 @@ class ScriptTests(unittest.TestCase):
 
     def test_update_rejects_self_without_removing_skills(self):
         shutil.copy2(ROOT / 'update.sh', self.project / 'update.sh')
-        write(self.project, '.agents/skills/zoo/SKILL.md', 'keep')
+        write(self.project, 'skills/zoo/SKILL.md', 'keep')
+        write(self.project, '.agents/skills/zoo/SKILL.md', 'local override')
         result = subprocess.run(['bash', str(self.project / 'update.sh'), str(self.project), 'claude'],
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertEqual((self.project / '.agents/skills/zoo/SKILL.md').read_text(), 'keep')
+        self.assertEqual((self.project / 'skills/zoo/SKILL.md').read_text(), 'keep')

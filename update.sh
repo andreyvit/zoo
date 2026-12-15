@@ -48,12 +48,12 @@ fi
 
 source_codex="$source_repo/.codex"
 source_claude="$source_repo/.claude"
-source_agents="$source_repo/.agents"
+source_skills="$source_repo/.agents/skills"
 source_zoo="$source_repo/.zoo"
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 target_codex="$script_dir/.codex"
 target_claude="$script_dir/.claude"
-target_agents="$script_dir/.agents"
+target_skills="$script_dir/skills"
 target_zoo="$script_dir/.zoo"
 
 managed_skill_names=(zoo terse linus)
@@ -130,14 +130,17 @@ sync_optional_project_skills() {
   fi
 }
 
-# Skills are shared regardless of which harness's agents are being updated.
+require_dir "$source_repo"
+ensure_distinct_dirs "$(cd -- "$source_repo" && pwd -P)" "$(cd -- "$script_dir" && pwd -P)" "repositories"
+
+# Both harnesses install project skills in .agents/skills.
 if [[ "$update_codex" == true || "$update_claude" == true ]]; then
-  require_dir "$source_agents/skills"
-  mkdir -p "$target_agents"
-  source_agents_abs="$(cd -- "$source_agents/skills" && pwd -P)"
-  target_agents_abs="$(mkdir -p "$target_agents/skills" && cd -- "$target_agents/skills" && pwd -P)"
-  ensure_distinct_dirs "$source_agents_abs" "$target_agents_abs" "skills"
-  sync_optional_project_skills "$source_agents_abs" "$target_agents_abs"
+  require_dir "$source_skills"
+  mkdir -p "$target_skills"
+  source_skills_abs="$(cd -- "$source_skills" && pwd -P)"
+  target_skills_abs="$(cd -- "$target_skills" && pwd -P)"
+  ensure_distinct_dirs "$source_skills_abs" "$target_skills_abs" "skills"
+  sync_optional_project_skills "$source_skills_abs" "$target_skills_abs"
 fi
 
 if [[ "$update_codex" == true ]]; then

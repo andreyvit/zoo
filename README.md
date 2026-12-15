@@ -105,9 +105,9 @@ Opus 5.5, Codex 6 Astra and Grok 4.6 all work great.
 
 I've published our real-world [`.zoo/*.md`](.zoo/) files, but you definitely should not just blindly copy them.
 
-Skills live in `.agents/skills`. Installation links `.claude/skills` to it when the Claude directory is absent or the two trees match. If only a Claude skill directory exists, installation moves it to `.agents/skills` first. Different existing trees stay separate and both receive Zoo skills; unrelated project skills and agents are preserved, while legacy `zoo-*` agent definitions are removed.
+This repository stores the published skills in [`skills/`](skills/). The installer copies them to `.agents/skills` in the target project. Installation links `.claude/skills` to it when the Claude directory is absent or the two trees match. If only a Claude skill directory exists, installation moves it to `.agents/skills` first. Different existing trees stay separate and both receive Zoo skills; unrelated project skills and agents are preserved, while legacy `zoo-*` agent definitions are removed.
 
-To import changes from a project, run `./update.sh /path/to/project codex claude` (add `zoo` to import project guidance). Either `codex` or `claude` imports shared skills from `.agents/skills` (`claude` also syncs `.claude/commands` when `.claude` is present); registered agents are not imported. The Zoo repository does not keep a `.claude/skills` copy.
+To import changes from a project, run `./update.sh /path/to/project codex claude` (add `zoo` to import project guidance). Either `codex` or `claude` imports shared skills from the project’s `.agents/skills` into this repository’s `skills/` (`claude` also syncs `.claude/commands` when `.claude` is present); registered agents are not imported. The Zoo repository does not keep a `.claude/skills` copy.
 
 ### Running a task
 
