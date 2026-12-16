@@ -11,18 +11,19 @@ Read affected:
 - `.zoo/*.md`
 - skill `SKILL.md`, `references/*`, `agents/openai.yaml`, `rationale.md`
 
-Whenever you need user input or approval, use the host’s Ask User tool. Show the context in chat first. Ask in chat only if the tool is unavailable. When you have a clear recommendation, offer one approval option. Let the user explain objections in free text. Offer multiple choices only when the user needs to choose among genuinely viable options.
+Load and follow `panel` throughout Zoo HR. Each proposal is a discussion item. Get the user’s approval before applying each proposal.
 
-For a series of changes, keep one advisor thread. Prefer Neon. Fall back to Fable or Opus.
+Override Panel’s default roster for Zoo HR. Co-write proposals with one advisor. Prefer Neon. Fall back to Fable or Opus. Co-writing proposals, challenging wording and working through revisions are advisor consultations.
 
-- **Present one proposal at a time.** Show the exact edit, why it helps and what could be lost.
-- **Prepare ahead.** While the user considers a proposal, draft and challenge upcoming proposals with the advisor. Revise them as you learn the user’s preferences.
-- **Present the next proposal as soon as the user decides.** Then apply and verify the approved edit yourself while the user reads. After the last decision, finish any remaining approved edits and checks.
+Before presenting a proposal, or a revision that could change what an agent does, ask the advisor to challenge it and wait for the reply. Share the user’s feedback. Polish wording yourself. Bring in a fresh advisor when an independent view would help, for example if you’re stuck or questioning a shared assumption. Give them the text, not your conclusions.
+
+Show the exact edit, why it helps and what could be lost. Apply and verify the approved edit yourself while the user reads the next proposal. After the last decision, finish any remaining approved edits and checks.
 
 Put fixes where they belong:
 - repo guidance: docs linked from AGENTS.md/CLAUDE.md
 - repo Zoo customization: `.zoo/*.md`
-- workflow, role behavior and agent choice: `zoo/SKILL.md` (or the relevant `zoo-*/SKILL.md`)
+- Shared coordination, advisor defaults and user interaction that apply to any kind of work: `panel/SKILL.md`
+- Zoo workflows and exceptions to Panel’s defaults: `zoo/SKILL.md` or the relevant `zoo-*/SKILL.md`
 - spec template: `zoo/references/spec-template.md`
 - large templates/subprocesses: `references/*`
 - maintainer why: `rationale.md`

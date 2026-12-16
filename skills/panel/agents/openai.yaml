@@ -1,0 +1,6 @@
+interface:
+  display_name: "Panel"
+  short_description: "Your chief of staff and advisors prepare decisions for you"
+  default_prompt: "Use $panel for this task."
+policy:
+  allow_implicit_invocation: false

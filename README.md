@@ -1,37 +1,69 @@
 <div align="center">
 
-# Zoo 3.4
+# Zoo 4.0 (beta 1)
 
 Reliable AI engineering workflow for complex projects
 for Codex, Claude & Grok.
 
-Specs • Scripted reviews • Uber-reviews • Staged planning • Browser use • Subtasks
+[Guided human review](#guided-human-review) • Specs • Panel of Advisors • Scripted reviews • Subtasks
 
 [![License: 0BSD](https://img.shields.io/badge/License-0BSD-blue.svg)](LICENSE)
 
+Two skills: [Panel of Advisors](#panel-of-advisors) for general work • [Zoo](#zoo) for autonomous coding
+
+[Installation](#installation) • [Changelog](#changelog)
+
 </div>
 
-Zoo writes high-quality code while taking up as little of your focus as possible.
+
+<div align="center">
+
+# Panel of Advisors
+
+</div>
+
+I think the Panel of Advisors pattern is the best way to work with AI agents these days, for pretty much anything.
+
+You steer the whole thing from one conversation. Your main agent acts as your **chief of staff**. It puts together a **panel of advisors** — a handful of AI agents running on different models — and works out with them what to do, how to do it and which decisions need you.
+
+* **You can always talk to your main agent.** It ships the slow, heavy work off to background agents instead of freezing your chat for ten minutes. And while it waits on your reply, everything that doesn’t depend on your answer keeps moving.
+* **The advisors have to agree.** They compare notes and try to poke holes in each other’s ideas (and shoot down the over-engineering that every model loves to sneak in). Routine calls only go through when everybody agrees. If they can’t settle it, or it comes down to what you care about, you get the tradeoffs and a clear recommendation. High-stakes decisions always come to you.
+* **One discussion item at a time**, aka guided human reviews. It's a magic trick that works best for both you and the agent. The agent gives each item enough attention to present it in the best possible way. And a human spends less mental effort when guided item by item — it's easier to follow up or dig in, and your feedback improves how future items get presented, so there's less frustration and fewer hurdles. (As a bonus, an early answer sometimes makes later questions disappear anyway.)
+
+You’ll want an app like T3 Code that lets your agent delegate across different models. Without delegation, it’s one agent arguing with itself, with a very sad face.
+
+You can absolutely use `/panel` for coding without the whole Zoo workflow. That’s pretty much how I built LIXIL and a bunch of other things. I didn’t have a Panel skill back then. I kept telling the agents how I wanted them to work, figuring it out as I went.
+
+[Install the skills](#installation) and try `/panel` on its own. Zoo and Zoo HR load it for you.
+
+
+<div align="center">
+
+# Zoo
+
+</div>
+
+Zoo puts the Panel of Advisors pattern to work on coding. It writes high-quality code autonomously while taking up as little of your focus as possible. You steer it the same way, one discussion item at a time, with a written spec, project-specific review checks, real tests and a tidy series of commits you can walk through right in chat.
 
 Principle 1: **Agents review and fix their shit before you have to deal with it.**
 
 * Automated reviews at every stage of coding: spec, code, screenshots, task completion.
 * Reliable project-specific checks via a review question generator script.
-* Cross-agent uber-reviews for specs and final results.
+* Advisors using different models review the plan, each completed subtask and the final result.
 
-Principle 2: **Designed for easy reviews.**
+Principle 2: **Zoo guides you through reviewing its work.**
 
-* A readable spec focused on reviewability, built in two stages.
-* Builds a series of small commits designed for easy reviews, each explaining what it does, why that was needed, and why the prior state wasn't sufficient. (There's a squash skill to then reformat those into a pushable patchset with coarser-grained commits.)
+* You get a readable spec up front and a [guided human review](#guided-human-review) at the end.
+* Builds a series of small commits designed for easy reviews, each explaining what it does, why that was needed, and why the prior state wasn't sufficient.
 * Final report analyzes the change set from multiple angles, including surprises (compared to the initial request) and deployment risks.
-* Final report includes a screenshot of every UI change.
-* Code summaries recognize patterns, fold related changes and omit boilerplate; SURPRISE marks items that might seem controversial or unexpected given the spec. Surprise detection is pre-alpha.
+* For UI changes, you get an interactive walkthrough with real screenshots.
+* Code summaries recognize patterns, fold related changes and omit boilerplate; SURPRISE marks items that might seem controversial or unexpected given the spec.
 
 Principle 3: **Collaborative with a high level of autonomy.**
 
 * User ultimately makes or confirms all important decisions.
 * Review system designed to exhaust automatic research, planning and investigation capabilities before asking the user.
-* Suggestion system: During review, and after a plan is finalized, larger or controversial automated review findings do not interrupt autonomous work, but also aren't automatically accepted, and are presented to you as a batch.
+* You decide what to do about larger or controversial review findings, one at a time. Zoo keeps working on anything that doesn’t depend on your answer.
 
 Principle 4: **High quality at a reasonable cost.**
 
@@ -39,28 +71,30 @@ Principle 4: **High quality at a reasonable cost.**
 * A carefully balanced amount of reviews and ceremony to spend budget where it makes the most difference.
 * Saves tokens where possible by tweaking reasoning efforts in specialized subagents.
 
-Workflow:
+## How Zoo works
 
-1. High-level spec (+ review and optional uber-review)
-2. Low-level spec (+ review)
-3. Implementation (per-subtask commits, screenshots, tests and scripted reviews)
-4. Optional final uber-review.
-5. User requests revisions and decides on pending suggestions
+1. Zoo digs into the codebase, hashes out a plan with its advisors and writes it down in a spec.
+2. You sign off on the plan (unless you told it to skip approval).
+3. Zoo builds, tests and commits each subtask while advisors pick apart the diffs and any UI screenshots.
+4. When the subtasks wrap up, advisors inspect the whole changeset for regressions and deploy risks, and you decide what to do with any pending suggestions.
+5. Zoo rebases, tidies the local commits and walks you through the result, including decisions it made without you and anything that might surprise you. You can step through the commits in chat and ask for changes. Zoo runs revisions as new subtasks.
+
+Got a project too big for one spec? [Epic Mode](skills/zoo/references/epic.md) runs the whole pile of specs in one panel, so agents start building the parts you’ve approved while you’re still figuring out the rest.
 
 Features:
 
 1. Concise, readable specs suitable for quick human review, including via voice assistants.
-2. Cross-agent uber-reviews — use diverse intelligence at a low token cost.
+2. Advisors using different models challenge each other’s findings.
 3. Explicit subtasks result in reviewable commits with clear justifications.
 4. Scripted reviews: a scout script generates relevant questions for the reviewer to answer.
-5. Screenshots for any UI changes.
-6. Parks extra discoveries as Pending suggestions (for later user approval) instead of hijacking the current commit; writes proposals for later/out-of-scope work.
-7. Presents a readable report at the end.
+5. Interactive walkthroughs of UI changes, with real screenshots.
+6. Parks extra discoveries as Pending suggestions (for later user approval) instead of hijacking the current commit.
+7. Guided human review, one discussion item at a time, right in chat.
 8. Uses a research file to save tokens on re-researching the codebase.
 9. Infused with pragmatic values of Linus Torvalds and Don Melton.
 10. Spec metadata and consistent chat events let monitoring tools follow tasks, stages, revision rounds and reviews across agents.
 
-Zoo 3.4 is the current version of Zoo 3, the lightweight successor to Zoo 2 targeting the smarter models of mid-2026. The big ideas are pretty much done; we're in polishing territory now. See my posts for way more context on the idea:
+See my posts for way more context on the idea:
 
 * [Zoo 3.4 with code summaries](https://tarantsov.com/zoo-3-4/)
 * [Zoo 3.3 has small tweaks](https://tarantsov.com/zoo-3-3/)
@@ -85,64 +119,75 @@ These will be generated for your project during Zoo Init.
 You can also point `$ZOO_LOCAL_MD` at a Markdown file with your personal local instructions.
 
 
-## If you're picking an agent for Zoo workflows...
+## Which models?
 
-Opus 5.5, Codex 6 Astra and Grok 4.6 all work great.
+For both Panel and Zoo, I’d put **Astra 6.3** in charge. It’s the best coordinator I’ve tried.
 
-* If you use Opus or Grok, you _definitely_ want Codex Astra as your uber-reviewer. It's in a league of its own (when it comes to reviews! It is _not_ the best spec writer and implementer).
-* For your main agent (spec writing and implementation), if you care to get the most bang for your buck, or have as little drama as possible, use Grok 4.6 xhigh. Ignore Grok 4.7.
-* Opus 5.5 works great as the main agent too! I find that Grok 4.6 produces a bit less drama and a bit better specs, but again the new Opus is pretty great.
-* Others just use Astra 6 for everything. That wouldn't be my preference, but it definitely works. You can probably even use Sol 6.1 (as long as you keep Astra as a reviewer), although I got zero experience doing that.
+**Neon and Fable** are my two favorite advisors. Give Astra both of them.
+
+I’d use **Opus** or **Grok** for execution only if I had to.
 
 
 ## Quick start
 
 ### Installation
 
-1. Run `./install.sh /path/to/your/project` from this repository.
-2. Run Zoo Init skill from that project.
-3. Review and customize the generated content under `.zoo/`.
+Just send this to your agent.
 
-I've published our real-world [`.zoo/*.md`](.zoo/) files, but you definitely should not just blindly copy them.
+> Install https://github.com/andreyvit/zoo globally for me.
 
-This repository stores the published skills in [`skills/`](skills/). The installer copies them to `.agents/skills` in the target project. Installation links `.claude/skills` to it when the Claude directory is absent or the two trees match. If only a Claude skill directory exists, installation moves it to `.agents/skills` first. Different existing trees stay separate and both receive Zoo skills; unrelated project skills and agents are preserved, while legacy `zoo-*` agent definitions are removed.
+Ask the same way for updates. If you only want Zoo in one project, say so.
 
-To import changes from a project, run `./update.sh /path/to/project codex claude` (add `zoo` to import project guidance). Either `codex` or `claude` imports shared skills from the project’s `.agents/skills` into this repository’s `skills/` (`claude` also syncs `.claude/commands` when `.claude` is present); registered agents are not imported. The Zoo repository does not keep a `.claude/skills` copy.
+You can use `/panel` as soon as the skills are available. For Zoo, run `/zoo-init` once in each project. It figures out how to build, test and review your code and writes the instructions to `.zoo/`. Look them over. I’ve published our real-world [`.zoo/` files](.zoo/), but you definitely shouldn’t just blindly copy them.
 
-To use the optional [Linus skill](optional-skills/linus/SKILL.md), copy `optional-skills/linus/` into your agent’s skills directory.
+**If you’re the agent**, copy each directory under [`skills/`](skills/) into the user’s global skills directories (e.g. `~/.agents/skills/` and `~/.claude/skills/`). Use project directories only if asked.
+
+* Replace previous copies of `panel`, `zoo` and `zoo-*`. Remove old `zoo-*` skills from this repo that are no longer in `skills/`, along with Zoo’s retired agent definitions.
+* Respect existing symlinks. If the user manages skills from a checkout, update them there. Ask before overwriting local edits. Leave unrelated skills alone.
+
 
 ### Running a task
 
 1. **You:** Say `<task> with /zoo` or `<task>, do with Zoo`, or just `/zoo <task>`. For a bug fix, say `Investigate <problem> with Zoo`; “investigate” makes Zoo explore the problem deeply and not assume that a code fix is necessarily the right solution.
 2. Agent records user request and researches the codebase first.
-3. Agent writes a high-level spec, asking user where necessary.
-4. **You:** For a complex or high-stakes feature, ask for uber-review in the initial prompt or at approval, or run `/zoo-spec-uberreview`.
-5. **You:** Review and approve the high-level spec.
-6. Agent expands spec with lower-level details like naming, error handling, per-package change summaries, subtask split, letting you review the small details.
-7. **You:** Review and approve the full spec — say `Go` or `Approved`, or even `/loop Go. Execute until done or approval needed. Use zoo skill.`
-8. Agent executes each subtask, captures UI evidence, runs tests and reviews, then commits.
-9. Agent collects mid-task extras (scope expansions, extra code changes, unrelated bugs) under **Pending suggestions**.
-10. When implementation is complete, agent runs final uber-review if enabled. It explains all findings and recommendations before asking you to decide on each. Approved fixes become subtasks. Closeout follows once subtasks and pending suggestions are resolved.
-11. **You:** Review the resulting code, approve/reject/clarify suggestions, request revisions.
-12. Agent executes revisions as separate subtasks, and presents a report again.
-13. **You:** When satisfied, run `/zoo-squash` to prepare the patchset for pushing. This gives you options to squash all, only squash rework commits, or just tidy up the commit messages.
-14. **You:** Run `/zoo-push` to rebase and push, or just `/zoo-rebase` if in doubt.
+3. Zoo and its advisors work out the plan and bring you questions one at a time. If you ask for “high-level planning first” or they need your direction, they wait for your go-ahead on the approach before working out the details.
+4. Zoo reviews the written plan with advisors and presents it in chat.
+5. **You** can approve from the chat summary or read the linked spec first. Say `Go` or `Approved` to start implementation. Unless you explicitly waive plan approval, Zoo waits for your go-ahead.
+6. Agent executes each subtask, captures UI evidence, runs tests and reviews, then commits.
+7. Agent collects mid-task extras (scope expansions, extra code changes, unrelated bugs) under **Pending suggestions**.
+8. Zoo and its advisors review the final result. One advisor checks the whole changeset for deployment risks. If there’s any doubt about a fix, Zoo asks for your approval. You consider those findings one at a time. Approved fixes become subtasks. Closeout starts once all subtasks and pending suggestions are resolved.
+9. At closeout, Zoo rebases, reshapes the local commits with its advisors, and preps the final report plus every commit’s change outline in the background so you’re not stuck waiting between screens.
+10. [Guided human review](#guided-human-review) starts in chat.
+11. If you ask for changes, Zoo runs them as subtasks and repeats only the affected parts of the workflow.
+12. **You:** Decide whether to push now or stop here. You can always run `/zoo-push` later.
 
 
-### Tips for reviewing the work
+### Guided human review
 
-When the task ends, you get a report with screenshots of UI changes. Start from the spec file: **What happened** (bugs), then **How it works**, then **Report**.
+You come back to a task you last thought about three hours ago. What were we even doing? What changed? Would I ship this?
 
-Zoo produces small, separate commits for subtasks when practical. You probably want to squash those before or after the review (depending on the size of the patchset) via Zoo Squash skill.
+Zoo walks you through its work right in chat. You can stop anywhere to ask questions or request changes.
 
-In 3.4, I'm trying out **Code Summary**: instead of reading the code, you read LLM-generated descriptions that intelligently recognize patterns, fold related changes and omit boilerplate. It walks through the actual changes commit by commit, after the final rebase.
+1. **The overview.** Zoo tells you what’s done, what’s live, what’s left and whether it’s safe to ship. It reminds you what you wanted and why, then walks you through the plan. You see what changed, before and after, where the result differs from the plan and what’s new since your last look.
+   * For UI changes, you get a phone-friendly interactive guide built from real screenshots. Step through a flow or jump straight to the screen you care about.
+   * You get the test results, what’s still unverified and the quickest way to check for yourself.
+   * You’ll see how many major and minor items are coming up. Take your time. **Next** just moves on.
+2. **Decisions and consequences**, one at a time, biggest risks and surprises first. What did the agents decide without you? What might break? What did you get stuck with because “there was no other way”? (Maybe you’d rather change the design.) Zoo explains what happened, why and what it means in practice.
+   * Major items come first, then minor ones. Each gets its own turn. The question title tells you where you are, e.g. **(2/3 Major)** or **(1/4 Minor)**.
+   * **Acknowledge** means “I’ve seen this.” It doesn’t mean you approved the decision. Zoo won’t bring it up again unless something important changes.
+3. **The commits, if you want them.** Pick **Start review** or **Skip review**. Each commit gets its full message and a plain-English outline of the actual diff. Click the subject to inspect the diff yourself. Tap **Next**, pause or bail out whenever you’ve seen enough. The full series stays in the spec either way.
+4. **The ticket update comes last.** Once you’ve finished or skipped the commits and Zoo has handled any revisions, you get the exact draft for each linked ticket, screenshots and all. You can edit the wording before anything gets posted.
 
-SURPRISE marks items that might seem controversial or unexpected given the spec. Most of the things I revise are indeed marked as surprises. This is still pre-alpha; the goal is for _every_ post-implementation revision to be caused by something marked as a surprise. If/when I reach that, I will be able to only review the list of surprises.
+If you ask for a fix to a commit you’ve already seen, you get a diff of just the fix. Zoo picks up where you left off and folds the fix into the original commit once you finish or skip review. Stepping through the review never authorizes a push.
+
+At the end you get one choice. **Push** sends the commits. **Push and post ticket update** also posts the drafts you reviewed once the push succeeds. **Stop here** leaves everything local. No ticket? You’ll just see **Push** and **Stop here**.
+
+If you want to reshape the series later, run `/zoo-squash`. Standalone runs ask for approval before rewriting history.
 
 
 ### Asking for revisions
 
-To request a revision, just ask; agent should pick up Zoo Revision skill automatically (use `/zoo-revision` if it fails). Revision updates the same spec, and adds or adjusts subtasks.
+To request a revision, just ask. The agent should pick up the Zoo Revision skill automatically (use `/zoo-revision` if it fails). Revision updates the same spec and adds or adjusts subtasks.
 
 If a subtask is running, the revision queues behind it and resumes execution (unless your request invalidates the current work).
 
@@ -150,22 +195,16 @@ If a subtask is running, the revision queues behind it and resumes execution (un
 ## Advanced use
 
 * Zoo HR: update skills and customize Zoo workflows (instructions under `.zoo`)
-* Zoo Spec Uber-Review: call other installed agents to chime in on the current spec (choose specific agents via prompt or instruction files like `.zoo/review.md` or `$ZOO_LOCAL_MD`; for Spec Uber-Review, I recommend running it in all the agents you have access to — Claude, Codex, Grok, Gemini, GLM, Deep).
-* Zoo Ensure Safe Deploy: final task review that considers the entire changeset focusing on regressions and deployment safety; these days, proven to be the perfect final review approach;
-* Zoo Final Uber-Review: runs `Zoo Ensure Safe Deploy` in uber-review agents (when running outside Codex, I recommend running this in Codex only; when running inside Codex, I recommend using Codex and one other agent); findings become suggestions for your approval.
+* Zoo Ensure Safe Deploy: final task review that considers the entire changeset focusing on regressions and deployment safety; these days, proven to be the perfect final review approach.
 * Zoo Tweak Reviews: create or improve the project's scout script — add/migrate/tweak review questions, fix recurring false positives.
 * Zoo Undo Change: undo a completed change back to the exact prior code, preserving desirable remaining changes.
 * Zoo Revision: turn requested revisions into subtasks and keep them inside the workflow, automatically or when invoked manually.
-* Zoo Summarize Code: generate code summaries that fold related changes, omit boilerplate and mark surprises; runs automatically at closeout, or manually for a range you choose.
-* Zoo Docs: invoke manually to beat some new knowledge into the stupid machine's brain
+* Zoo Present Commits: show full commit messages and plain-English change outlines right in chat, with each subject linked straight to its diff. Zoo preps the series at closeout, or you can run `/zoo-present-commits` manually on any range you want to inspect.
 * Zoo Cleanup Finished Specs: archive completed `.spec/*.md` files and resolved proposal files without deleting them
 * Zoo Squash: squash and/or tidy up the unpushed commits.
 * Zoo Rebase: `git pull --rebase`, resolve conflicts, retest; runs automatically at the end of each task
 * Zoo Push: do Zoo Rebase then `git push` if safe
 * Zoo Upgrade Spec: bring old `.spec/*.md` files to the current task-file format without changing meaning; runs automatically when Zoo detects an older spec
-* Zoo Code Review: can invoke manually and specify the changes to review (“since v1.2.3”)
-* Zoo Spec Review: can invoke manually on a task file
-* Zoo Proposal: ask to write a proposal. “Later” on a Pending suggestion also writes one.
 
 ### Scripted reviews
 
@@ -207,36 +246,28 @@ sc.AskGo("no-debug-print", prodGoFiles,
 	}),
 	`<example input and expected output goes here>`,
 )
-````
+```
 
 Scout only prints the questions; Zoo skills run a reviewer subagent (or external agent) to answer them.
 
 
-### Uber-reviews
+### Panel reviews
 
-Uber-reviews run across agents, allowing you to bring a diverse set of perspectives for your planning, and to use the smartest models for one final review pass.
+Zoo automatically reviews the written plan, each completed subtask and the final result. For UI changes, advisors also review screenshots.
 
-Zoo has two kinds of uber-reviews:
+Different models catch different problems. Advisors challenge each other’s findings and look for simpler fixes. If they can’t agree, Zoo explains the tradeoff and recommends a path. Only you can change a decision you approved.
 
-* Spec Uber-Review optionally asks other agents to review the spec before presenting it to you.
-* Final Uber-Review executes a very different “ensure deploy safety” prompt that has proven itself as a great way to review final changes. This focuses on the entire changeset, unlike normal code reviews which run per subtask.
-
-Uber-reviews are sticky: ask for it once, and the task is marked as `uberreviews: true` and will run the final uber-review as well.
-
-Uber-reviews are _not_ run in a loop; there is only one round at each point. You can rerun `/zoo-spec-uberreview` or `/zoo-final-uberreview` manually if you want.
-
-Uber-reviews do not implicitly include the initiating agent. Agents no longer interpret “uber-review with codex” as running Codex and themselves. Review summaries report findings and failed reviewers explicitly.
-
-Zoo does not blindly accept all reviewer suggestions. Only uncontroversial small spec changes are autoaccepted; everything else is presented for you to decide.
+One advisor, the detailed reviewer, focuses on low-level correctness. At final review, that advisor runs `zoo-ensure-safe-deploy` across the whole changeset. Follow-up checks focus on whether fixes are complete and safe.
 
 
-### Proposals
+### Pending suggestions
 
-You can ask Zoo to delay certain desirable suggestions by writing a proposal file under `.proposals/`. Review these proposals occasionally, and see if you wanna execute them.
+Zoo records discoveries outside the current task’s scope as pending suggestions. For each one, Zoo recommends whether to implement it now, open a ticket or skip it. You decide.
 
 
 ## Changelog
 
+* Zoo 4.0 (beta 1) rebuilds Zoo on top of Panel (which you can use on its own for both coding and non-coding work), with cross-model advisors vetting the plan, every subtask and the final result. It adds Epic Mode for steering several specs in one conversation while agents build what’s already approved, plus automatic closeout that squashes and preps commits in the background before guided human review. You get an interactive walkthrough for UI changes, major and minor decisions and consequences one by one, and as many commits as you actually feel like inspecting.
 * Zoo 3.4 adds code summaries and surprise detection pre-alpha — descriptions that recognize patterns, fold related changes, omit boilerplate and mark controversial or unexpected items — plus shorter specs suitable for voice-based reviews, Zoo Revision to keep simple revisions running through Zoo, more support for automated monitoring, and uber-reviews that no longer implicitly include the initiating agent.
 * Zoo 3.3 tweaks the spec file format to enable automated monitoring and solve a few issues encountered in practice, and adds OpenCode uber-review command lines for GLM and DeepSeek in addition to Gemini.
 * Zoo 3.2 replaces tiered check agents with scout-driven scripted reviews, adds Zoo Tweak Reviews, Zoo Final Uberreview and Zoo Undo Change, supports personal overrides through `$ZOO_LOCAL_MD`, makes uber-reviews sticky, adds OpenCode/Gemini support and failed-agent retries, improves review recommendations and compatibility checks, centralizes review configuration, shares skills between Claude and Codex, and improves terse writing, spec walkthroughs, screenshots and metadata preservation.

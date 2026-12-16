@@ -1,6 +1,6 @@
 ---
 name: zoo-rebase
-description: Rebase completed changes onto upstream while preserving dirty work, resolve conflicts, rerun validation when incoming changes could affect tests, and decide push safety. Use during Zoo closeout and before Zoo Push.
+description: Rebase work onto upstream while preserving dirty work, resolve conflicts, rerun validation when incoming changes could affect tests, and decide push safety. Use during execution, at closeout and before Zoo Push.
 ---
 
 Standalone: load overrides per Zoo. Follow `rebase.md` in `.zoo/` and `~/.zoo/` if present.
@@ -9,7 +9,9 @@ Standalone chat at boundaries (actual spec path): `Zoo rebase start (.spec/examp
 
 Use parent-qualified receipts when called from closeout or push; standalone calls use `rebase`. Emit finished only after rebase, required validation, and work-tree restoration succeed; include any remaining push-safety restriction in prose. Preserve finished spec metadata.
 
-Use before final reporting or `zoo-push`. For final closeout, read `.zoo/task-finish.md` first; it may skip or replace `zoo-rebase`. Follow the commit skill if any when creating or rewriting commits during rebase. Dirty work never blocks rebase; uncommitted changes intended for upstream affect only final push safety. Never stage, force-add, commit, or push ignored task roots (`.zoo-scratch/`, `.tasks/`, `_tasks/`, alternates).
+During execution, fetch and inspect upstream changes without disturbing active work or reviews. Rebase at a natural break when upstream has advanced. Revisit affected findings and questions.
+
+At closeout, read `.zoo/task-finish.md` first; it may skip or replace `zoo-rebase`. Follow the commit skill if any when creating or rewriting commits during rebase. Dirty work never blocks rebase; uncommitted changes intended for upstream affect only final push safety. Never stage, force-add, commit, or push ignored task roots (`.zoo-scratch/`, `.tasks/`, `_tasks/`, alternates).
 
 Keep Git housekeeping out of the spec.
 

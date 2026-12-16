@@ -1,0 +1,5 @@
+interface:
+  display_name: "Zoo Present Commits"
+  short_description: "Prepare commit messages and change outlines for review"
+policy:
+  allow_implicit_invocation: false

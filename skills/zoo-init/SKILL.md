@@ -9,7 +9,7 @@ Create concise repo-local Zoo guidance. No placeholders.
 
 Remove legacy `zoo-*` subagent definitions from the repo’s `.codex/agents/` and `.claude/agents/`. Zoo delegates through the host.
 
-Whenever you need user input or approval, ALWAYS use the host’s Ask User tool. Show context and proposals in chat first. Ask in chat only if the tool is unavailable. If unavailable in Codex, recommend enabling `default_mode_request_user_input = true` under `[features]` in `~/.codex/config.toml`.
+Whenever you need user input or approval, ALWAYS use the host’s Ask User tool. When the context and proposal fit comfortably in the question as plain text, include them only there. Otherwise, show them in chat first and add ‘(see chat)’ to the question. Ask in chat only if the tool is unavailable. If unavailable in Codex, recommend enabling `default_mode_request_user_input = true` under `[features]` in `~/.codex/config.toml`.
 
 When you have a clear recommendation, offer one approval option. Let the user explain objections in free text. Offer multiple choices only when you need the user to choose among genuinely viable options.
 
