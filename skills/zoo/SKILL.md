@@ -59,7 +59,7 @@ Track ALL user input, current plan and entire state in spec file. Spec is both f
 
 Use the same format for spec sections as for discussion items. Always include clickable brief pointers into code/files to see more.
 
-After plan review, follow `references/plan-approval.md`. Link the spec and present the plan so the user can approve directionally without reading the spec.
+**Plan approval.** After plan review, present the complete current plan inline in chat so the user can approve directionally without reading the spec. Follow `references/plan-approval.md`. Link the spec, but never substitute links, excerpts or a shorter summary. Whenever you ask for approval of a revised plan, present the whole plan again and highlight what changed since the user last looked.
 
 Unless user explicitly waived plan approval, set `status: awaiting-approval`, keep `approval: pending` and STOP. Ask for explicit go-ahead before implementing. Answers to individual questions approve only those decisions.
 
