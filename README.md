@@ -32,7 +32,7 @@ You steer the whole thing from one conversation. Your main agent acts as your **
 
 You’ll want an app like T3 Code that lets your agent delegate across different models. Without delegation, it’s one agent arguing with itself, with a very sad face.
 
-You can absolutely use `/panel` for coding without the whole Zoo workflow. That’s pretty much how I built LIXIL and a bunch of other things. I didn’t have a Panel skill back then. I kept telling the agents how I wanted them to work, figuring it out as I went.
+You can absolutely use `/panel` for coding without the whole Zoo workflow. That’s pretty much how I built a bunch of complex projects lately.
 
 [Install the skills](#installation) and try `/panel` on its own. Zoo and Zoo HR load it for you.
 
