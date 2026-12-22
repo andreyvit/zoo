@@ -5,7 +5,7 @@ description: Update, trim, or align Zoo workflow guidance from operational feedb
 
 Standalone: load overrides per Zoo.
 
-Update skills/instructions. Fix root cause, not prompt band-aids.
+Update skills/instructions. Fix root cause, not prompt band-aids. When an agent gets something wrong, run a quick 5 Whys. Check the answers against what it actually read and did, not just its own explanation. Prefer fixing or deleting the guidance behind the mistake to adding a rule. State the general principle, not a ban on that one mistake.
 
 Read affected:
 - `.zoo/*.md`
