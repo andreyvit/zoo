@@ -72,4 +72,4 @@
 - Apply multipliers to monetary amounts before converting to points.
 - `CustomerStatsDaily` is deprecated; prefer change records and let record methods update stats.
 - With `Processor`, use `fdb.CustomerStatSchema.LookupOverall`; outside Processor, use `LoadOverall`.
-- Migration IDs in `fireback/schema-migrations.go` must come from `curl https://app.bubblehouse.com/superadmin/x/newid/`.
+- Migration IDs in `fireback/schema-migrations.go` must come from `curl https://app.example.com/superadmin/x/newid/`.

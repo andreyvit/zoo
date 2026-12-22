@@ -1,7 +1,7 @@
 ## Product and Sources
 
-- Bubblehouse is a loyalty platform for points, tiers, order earning, redemptions, subscription rewards, and related loyalty flows.
-- When planning a change from one tenant's requirements, check how it affects other tenants and whether any tenant relies on present behavior. Do not flip a shared mapping, default, or importer rule for Native Path (or any one tenant) without a per-tenant setting or an explicit grandfather list.
+- The app is a loyalty platform for points, tiers, order earning, redemptions, subscription rewards, and related loyalty flows.
+- When planning a change from one tenant's requirements, check how it affects other tenants and whether any tenant relies on present behavior. Do not flip a shared mapping, default, or importer rule for any one tenant without a per-tenant setting or an explicit grandfather list.
 - Shopify is native; Magento, WooCommerce, BigCommerce, HubSpot, Klaviyo, and custom systems integrate through APIs or integration packages.
 - Linear issue context: `linearis issues read DEV-1499`; image embeds: `linearis embeds download <url> --output <path>`. See `_ai/linear.md`.
 - Production reference configs live in `fire/integrationtests/rendertests/testdata/*.json`.
@@ -9,7 +9,7 @@
 
 ## Architecture
 
-- Production is single-process and single-active-node. `bh301` is standby and its database is overwritten from the primary every few hours; do not model normal deploys as active-active or as old/new workers concurrently consuming the same production job queue.
+- Production is single-process and single-active-node. The standby node's database is overwritten from the primary every few hours; do not model normal deploys as active-active or as old/new workers concurrently consuming the same production job queue.
 - Job workers are goroutines in the active process. Deployment plans should reason about single-process restart, pending jobs, durable data compatibility, external callbacks, rollback, failover, and rebuild paths; only include multi-node mixed-version analysis when the task explicitly involves failover or confirmed concurrent serving.
 - First-party dependencies under `github.com/andreyvit/*` are editable when all call sites are updated; repo/path source of truth is `automation/deps/deps.go`.
 - Local dependency iteration: `go run ./cmd/fireman deps-replace` and `go run ./cmd/fireman deps-dropreplace`.
@@ -37,4 +37,4 @@
 - `CustomerStatsDaily` is deprecated.
 - With `Processor`, stats should be looked up through `fdb.CustomerStatSchema.LookupOverall`; outside Processor, use `LoadOverall`.
 - Prefer recording `CustomerChange` or older change records and letting record methods update stats.
-- Migration IDs in `fireback/schema-migrations.go` must come from `curl https://app.bubblehouse.com/superadmin/x/newid/`.
+- Migration IDs in `fireback/schema-migrations.go` must come from `curl https://app.example.com/superadmin/x/newid/`.

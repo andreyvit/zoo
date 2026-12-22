@@ -1,6 +1,6 @@
 # Zoo repository rules
 
-- **Public repo:** never commit private tickets, client names, internal code, or private eval fixtures here. Private real-world evals live in a separate local repo (`~/Developer/zoo-evals`).
+- **Public repo:** never commit usernames, passwords or other credentials, company or internal product names, client names, internal URLs or hostnames, private tickets, internal code, or private eval fixtures here — including in example `.zoo/` configs and `rationale.md`. Private real-world evals live in a separate local repo (`~/Developer/zoo-evals`).
 - **Layout:** published skills live under `skills/` (symlinked into `~/.agents/skills/` and `~/.claude/skills/`). `.zoo/` holds published example configs for consuming projects, not instructions for this repo.
 - **Skill edits:** get unanimous Panel advisor sign-off and explicit user approval (one proposal at a time via Ask User) before editing any skill file. After applying an approved edit, verify installed copies match.
 - **Style:** keep skills terse — omit unnecessary words, preserve concrete details, fight over-engineering, and avoid duplicating rules across `panel` and `zoo`.
