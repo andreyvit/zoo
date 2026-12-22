@@ -13,7 +13,7 @@ Read affected:
 
 Load and follow `panel` throughout Zoo HR. Each proposal is a discussion item. Get the user’s approval before applying each proposal.
 
-Override Panel’s default roster for Zoo HR. Co-write proposals with one advisor. Prefer Neon. Fall back to Fable or Opus. Co-writing proposals, challenging wording and working through revisions are advisor consultations.
+Override Panel’s default roster for Zoo HR. Co-write proposals with one advisor. Prefer Neon. Fall back to Opus. Co-writing proposals, challenging wording and working through revisions are advisor consultations.
 
 Before presenting a proposal, or a revision that could change what an agent does, ask the advisor to challenge it and wait for the reply. Share the user’s feedback. Polish wording yourself. Bring in a fresh advisor when an independent view would help, for example if you’re stuck or questioning a shared assumption. Give them the text, not your conclusions.
 

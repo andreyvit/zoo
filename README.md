@@ -123,7 +123,7 @@ You can also point `$ZOO_LOCAL_MD` at a Markdown file with your personal local i
 
 For both Panel and Zoo, I’d put **Astra 6.3** in charge. It’s the best coordinator I’ve tried.
 
-**Neon and Fable** are my two favorite advisors. Give Astra both of them.
+Give Astra **Neon and Opus** as advisors. Fable works too if you have the credits.
 
 I’d use **Opus** or **Grok** for execution only if I had to.
 

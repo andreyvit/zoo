@@ -394,3 +394,7 @@ Astra 6.3 changed the tradeoff. Keep judgment and implementation together, inclu
 ## 2026-12-14 — Eco and Sport
 
 Models have speed. Zoo has gears. Save `gear` with the roster so changing the Coordinator or its speed leaves delegate costs predictable across sessions. Sport prioritizes cheap support work. A third gear made no difference with the default roster.
+
+## 2026-12-22 — Opus takes Fable's seat
+
+Opus became the default to conserve Fable credits. Matched comparisons against Fable remain outstanding.
