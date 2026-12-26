@@ -1,6 +1,6 @@
 <div align="center">
 
-# Zoo 4.0 (beta 1)
+# Zoo 4.0 (beta 2)
 
 Reliable AI engineering workflow for complex projects
 for Codex, Claude & Grok.
@@ -267,6 +267,7 @@ Zoo records discoveries outside the current task’s scope as pending suggestion
 
 ## Changelog
 
+* Zoo 4.0 (beta 2) replaces Fable with Opus xhigh as a default advisor, alongside Astra and Neon. Advisors now read the original request before the draft and challenge its premise, coordinators always delegate execution, and Zoo presents complete plans inline before approval. Agents keep shareable notes on outside research in `~/.zoo/research/` and update them in place as findings age. Panel keeps independent decisions separate, holds drafts until dependent decisions settle, repeats open questions that got buried, moves on when an item is blocked and preps upcoming items (including commit review) before offering them. Report-stage fixes fold in before commit review starts, while fixes to commits you’ve already reviewed stay separate. Zoo HR adds a quick 5 Whys when an agent gets something wrong.
 * Zoo 4.0 (beta 1) rebuilds Zoo on top of Panel (which you can use on its own for both coding and non-coding work), with cross-model advisors vetting the plan, every subtask and the final result. It adds Epic Mode for steering several specs in one conversation while agents build what’s already approved, plus automatic closeout that squashes and preps commits in the background before guided human review. You get an interactive walkthrough for UI changes, major and minor decisions and consequences one by one, and as many commits as you actually feel like inspecting.
 * Zoo 3.4 adds code summaries and surprise detection pre-alpha — descriptions that recognize patterns, fold related changes, omit boilerplate and mark controversial or unexpected items — plus shorter specs suitable for voice-based reviews, Zoo Revision to keep simple revisions running through Zoo, more support for automated monitoring, and uber-reviews that no longer implicitly include the initiating agent.
 * Zoo 3.3 tweaks the spec file format to enable automated monitoring and solve a few issues encountered in practice, and adds OpenCode uber-review command lines for GLM and DeepSeek in addition to Gemini.
