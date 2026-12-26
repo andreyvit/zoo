@@ -10,5 +10,5 @@ Follow the **Revisions** guidance in `panel`. Save confirmations for a break bet
 - Record the request in `User request` and `Log`. Update the spec. Preserve prior requests, completed work and subtask IDs.
 - Amend upcoming subtasks or add new ones. Queue behind active work unless the revision invalidates it.
 - When confirming a request that reopens a completed task, emit `Zoo revision recorded (<spec>)`.
-- Keep fixes to work the user has already seen in separate commits during review. After revisions requested during human review, repeat closeout for the affected work without folding those fixes into the original commits. Resume per Zoo’s `references/commit-review.md`.
+- After revisions requested during human review, repeat closeout for the affected work, including `zoo-squash`, then offer or resume commit review per Zoo’s `references/commit-review.md`.
 - Otherwise, resume execution unless the user asked to defer or pause. If the plan still needs approval, finish planning first.

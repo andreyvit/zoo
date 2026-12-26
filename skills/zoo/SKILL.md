@@ -99,7 +99,7 @@ Start closeout once the round is settled. Draft the report and ticket update as 
 - For UI changes, make the ticket update a miniature illustrated user guide. Tell the UX story with inline screenshots cropped to the relevant UI. Show each screenshot once, where it explains the change. Caption unless obvious.
 - Follow `references/ticket-update.md`. Collaborate with all advisors to perfect the ticket update. Ask them to read it as the intended audience, challenge its structure and rewrite freely. Follow `.zoo/ticket-update.md`.
 - Run `zoo-rebase`. Clean up any worktrees created for subagents.
-- After rebase succeeds, run `zoo-squash` automatically in the background with advisors. Keep fixes to commits the user has already seen separate until review ends. If the repo skips rebase, proceed only with a clear base. Have `zoo-present-commits` prepare the entire verified series before human review. Skip the squash proposal and approval prompt. Never push without an explicit request.
+- After rebase succeeds, run `zoo-squash` automatically in the background with advisors. If the repo skips rebase, proceed only with a clear base. Have `zoo-present-commits` prepare the entire verified series before human review. Skip the squash proposal and approval prompt. Never push without an explicit request.
 
 **Human review.** Help the user decide whether to ship or ask for changes. Present the complete final report inline in chat, in the same order as the spec’s Report section. Never substitute links or excerpts for any part.
 

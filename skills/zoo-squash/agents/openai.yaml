@@ -1,6 +1,6 @@
 interface:
   display_name: "Zoo Squash"
-  short_description: "Prepare unpushed commits for push"
-  default_prompt: "Use $zoo-squash to prepare my unpushed commits for pushing."
+  short_description: "Turn unpushed commits into clean, readable history"
+  default_prompt: "Use $zoo-squash to turn my unpushed commits into clean, readable history."
 policy:
   allow_implicit_invocation: false

@@ -1,6 +1,6 @@
 ---
 name: zoo-squash
-description: Prepare unpushed commits for review. Reshape automatically at Zoo closeout. Ask for approval on standalone runs.
+description: Turn unpushed commits into clean, readable history. Reshape automatically at Zoo closeout. Ask for approval on standalone runs.
 ---
 
 Standalone: load overrides per Zoo.
@@ -21,7 +21,7 @@ Reshape only the selected tasks. Preserve unrelated commits and the work brought
 
 Record HEAD. Save all uncommitted work so you can restore it exactly, including untracked files and which edits were staged. Identify the changes to include and isolate the rest. If you can’t do this safely, stop and ask.
 
-During Zoo human review, keep fixes to work the user has already seen in separate commits so each fix has its own clickable diff. Once the user finishes or skips review, automatically fold only those fixes into their original commits. Keep changes with a purpose of their own separate. Update affected messages and `Code summary`, verify the result as below and return it to the coordinator without posting.
+Once Zoo commit review starts, keep fixes to commits the user has already seen there separate so each fix has its own clickable diff. Until then, including during the report, fold fixes in as usual. Once the user finishes or skips review, automatically fold only those fixes into their original commits. Keep changes with a purpose of their own separate. Update affected messages and `Code summary`, verify the result as below and return it to the coordinator without posting.
 
 Grouping rules:
 
@@ -29,7 +29,7 @@ Keep history linear and easy to read at two levels. Skip the WIP commits and you
 
 Make each commit small enough to review in one sitting. Give it one purpose the reviewer can judge without reading ahead.
 
-- Show the finished version of that change. If you’d answer a review objection with ‘a later commit fixes that,’ move the fix here. Fold in rework and edge cases except for fixes awaiting human review as described above.
+- Show the finished version of that change. If you’d answer a review objection with ‘a later commit fixes that,’ move the fix here. Fold in rework and edge cases except for fixes kept separate as described above.
 - Keep independently reviewable changes separate, even in the same file or function. Split mixed commits by intent.
 - Keep a helper with its first use unless it makes sense to review on its own. Put shared prerequisites first.
 - If multiple totally separate tasks (unrelated user requests) are in the unpushed set, apply these rules to each task separately.
@@ -38,7 +38,7 @@ Make each commit small enough to review in one sitting. Give it one purpose the 
   - non-trivial refactors
   - updates from external data sources
 - Separate mechanical changes when a reviewer would struggle to spot and judge the behavior change in the combined diff. Put large moves, renames or formatting passes that obscure it into an earlier commit that preserves behavior. Keep small helper extractions with the code they clarify.
-- Keep tests, docs, instructions, harness changes and other supporting files with the change they support. An API and its documentation belong in the same commit, however many guides you update. Split out supporting work only if it serves a separate purpose, introduces a substantial change of its own (such as a new shared test harness), or adds enough mechanical noise to obscure the behavior change. Keep generated files with their source change if separating them would break the commit.
+- Keep tests, docs, instructions, harness changes and other supporting files with the change they support. An API and its documentation belong in the same commit, however many guides you update. Split out supporting work only if it serves an unrelated purpose, introduces a substantial change of its own (such as a new shared test harness), or adds enough mechanical noise to obscure the behavior change. Keep generated files with their source change if separating them would break the commit.
 - Put leftovers and any spec intended for Git in the final commit. Keep `Code summary` free of added commit IDs and commit links. Leave commit IDs in `Status` and `Log` as recorded.
 - If the task has one reviewable change, make one final commit without a WIP marker. Otherwise make one WIP commit per reviewable change using the repo’s conventions. Follow those commits with a separate final commit, even if its diff is empty.
 - Only the final commit resolves a ticket, and only if fully fixed.
