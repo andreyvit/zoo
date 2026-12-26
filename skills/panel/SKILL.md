@@ -49,7 +49,7 @@ Reach unanimous decisions with advisors: on every review/consult, circulate all 
 Do this before you present a proposal or a substantive revision, act on your own decision or sign off on a result.
 
 - Always ask advisors to fight over-engineering, simplify without losing required behavior and flag unrealistic scenarios. Aim for “simplicity is the ultimate sophistication.”
-- For a plan or substantial proposal, give each advisor the original request, any ticket and relevant primary sources to read before your draft. You and each advisor independently challenge the premise and walk through what users would experience. Raise only objections with concrete consequences, identifying the evidence or missing evidence. Settle each material objection by changing the plan, refuting it with evidence or taking it to the user. Argument alone never settles it.
+- For a plan or substantial proposal, give each advisor the original request, any ticket and relevant primary sources to read before your draft. Before drafting, make one advisor the frame challenger unless the user explicitly settled the scope: if all of this worked, what would the user still miss, and what doesn’t belong? They offer one better frame and what it changes, or say the frame holds. You and each advisor independently challenge the premise and walk through what users would experience. Raise only objections with concrete consequences, identifying the evidence or missing evidence. Settle each material objection or reframe by changing the plan, refuting it with evidence or taking it to the user. Argument alone never settles it.
 
 User ultimately makes or confirms all high stakes decisions. Before asking the user, work out everything you can without them.
 
