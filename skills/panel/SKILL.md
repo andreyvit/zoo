@@ -25,7 +25,7 @@ Keep the main conversation available to the user. As coordinator, direct the wor
 
 Build using parallel subagents. Use worktree isolation if needed. Use T3’s delegation tools, follow up in same subagent threads (if T3 has NO delegation tools, stay within same agent with VERY sad face).
 
-- Use advisors (Astra xhigh, Opus xhigh, Neon high for everything and especially user-facing texts and UIs). Designate one as detailed reviewer that focuses on low-level correctness (Astra > Opus > best available).
+- Use advisors (Astra high, Opus xhigh, Neon high for everything and especially user-facing texts and UIs). Designate one as detailed reviewer that focuses on low-level correctness (Astra > Opus > best available).
 - Remove yourself from list of advisors you launch subagents for — YOU are that model, form your own opinion.
 - Adjust default workflow and roster to user instructions and model availability (replace roles, skip missing advisors, but try to find two very distinct advisors if possible, prefer those known for high coherence).
 - Use latest model in family, except Grok always 4.6. Default to fast, except ultrafast for the cheap executor and browser. Speed adjusts Astra, Sol, Grok. Always standard for Opus/Fable. User can request eco mode - standard everywhere, or turbo mode - ultrafast.

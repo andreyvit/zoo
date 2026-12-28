@@ -398,3 +398,7 @@ Models have speed. Zoo has gears. Save `gear` with the roster so changing the Co
 ## 2026-12-22 — Opus takes Fable's seat
 
 Opus became the default to conserve Fable credits. Matched comparisons against Fable remain outstanding.
+
+## 2026-12-27 — Astra advises at high
+
+Matched eval runs tied: `high` passed 185/390, `xhigh` 184/388. `high` was about 30% faster and cheaper. `xhigh` led on the hardest planning cases, 4/15 to 1/15, too few to call. Opus effort is untested.
