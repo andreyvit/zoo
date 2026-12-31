@@ -1,6 +1,6 @@
 <div align="center">
 
-# Zoo 4.0 (beta 2)
+# Zoo 4.0
 
 Reliable AI engineering workflow for complex projects
 for Codex, Claude & Grok.
@@ -57,7 +57,7 @@ Principle 2: **Zoo guides you through reviewing its work.**
 * Builds a series of small commits designed for easy reviews, each explaining what it does, why that was needed, and why the prior state wasn't sufficient.
 * Final report analyzes the change set from multiple angles, including surprises (compared to the initial request) and deployment risks.
 * For UI changes, you get an interactive walkthrough with real screenshots.
-* Code summaries recognize patterns, fold related changes and omit boilerplate; SURPRISE marks items that might seem controversial or unexpected given the spec.
+* Commit outlines recognize patterns, fold related changes and omit boilerplate; SURPRISE marks items that might seem controversial or unexpected given the spec.
 
 Principle 3: **Collaborative with a high level of autonomy.**
 
@@ -91,8 +91,8 @@ Features:
 6. Parks extra discoveries as Pending suggestions (for later user approval) instead of hijacking the current commit.
 7. Guided human review, one discussion item at a time, right in chat.
 8. Uses a research file to save tokens on re-researching the codebase.
-9. Infused with pragmatic values of Linus Torvalds and Don Melton.
-10. Spec metadata and consistent chat events let monitoring tools follow tasks, stages, revision rounds and reviews across agents.
+9. Infused with the pragmatic values of Linus Torvalds.
+10. Spec metadata and consistent chat events let monitoring tools follow task status, revisions, reviews and Git operations across agents.
 
 See my posts for way more context on the idea:
 
@@ -142,7 +142,7 @@ You can use `/panel` as soon as the skills are available. For Zoo, run `/zoo-ini
 
 **If you’re the agent**, copy each directory under [`skills/`](skills/) into the user’s global skills directories (e.g. `~/.agents/skills/` and `~/.claude/skills/`). Use project directories only if asked.
 
-* Replace previous copies of `panel`, `zoo` and `zoo-*`. Remove old `zoo-*` skills from this repo that are no longer in `skills/`, along with Zoo’s retired agent definitions.
+* Replace previous copies of `panel`, `zoo` and `zoo-*`. Remove old `zoo-*` skills from this repo that are no longer in `skills/`, along with Zoo’s retired agent definitions. Zoo 3 installed into each project, so check there too.
 * Respect existing symlinks. If the user manages skills from a checkout, update them there. Ask before overwriting local edits. Leave unrelated skills alone.
 
 
@@ -199,10 +199,11 @@ If a subtask is running, the revision queues behind it and resumes execution (un
 * Zoo Tweak Reviews: create or improve the project's scout script — add/migrate/tweak review questions, fix recurring false positives.
 * Zoo Undo Change: undo a completed change back to the exact prior code, preserving desirable remaining changes.
 * Zoo Revision: turn requested revisions into subtasks and keep them inside the workflow, automatically or when invoked manually.
+* Zoo Pause: pause a running task at a safe point and leave it resumable.
 * Zoo Present Commits: show full commit messages and plain-English change outlines right in chat, with each subject linked straight to its diff. Zoo preps the series at closeout, or you can run `/zoo-present-commits` manually on any range you want to inspect.
 * Zoo Cleanup Finished Specs: archive completed `.spec/*.md` files and resolved proposal files without deleting them
 * Zoo Squash: squash and/or tidy up the unpushed commits.
-* Zoo Rebase: `git pull --rebase`, resolve conflicts, retest; runs automatically at the end of each task
+* Zoo Rebase: `git pull --rebase`, resolve conflicts, retest; runs at natural breaks during a task, at closeout and before every push
 * Zoo Push: do Zoo Rebase then `git push` if safe
 * Zoo Upgrade Spec: bring old `.spec/*.md` files to the current task-file format without changing meaning; runs automatically when Zoo detects an older spec
 
@@ -210,7 +211,7 @@ If a subtask is running, the revision queues behind it and resumes execution (un
 
 The scout is a project script configured by the `Scout:` line in `.zoo/review.md`. It generates a numbered question list, including potential rule violations and questions tied to relevant changed code.
 
-Scout is optional; if missing, Zoo will use a built-in list of generic review questions. It is highly recommended, though. We supply `/zoo-tweak-reviews` skill to create and update the scout script and the questions it contains.
+Scout is optional. Without one, advisors review without scripted questions. I highly recommend having one, though. We supply `/zoo-tweak-reviews` skill to create and update the scout script and the questions it contains.
 
 Scout checks can be as simple as:
 
@@ -267,8 +268,7 @@ Zoo records discoveries outside the current task’s scope as pending suggestion
 
 ## Changelog
 
-* Zoo 4.0 (beta 2) replaces Fable with Opus xhigh as a default advisor, alongside Astra and Neon. Advisors now read the original request before the draft and challenge its premise, coordinators always delegate execution, and Zoo presents complete plans inline before approval. Agents keep shareable notes on outside research in `~/.zoo/research/` and update them in place as findings age. Panel keeps independent decisions separate, holds drafts until dependent decisions settle, repeats open questions that got buried, moves on when an item is blocked and preps upcoming items (including commit review) before offering them. Report-stage fixes fold in before commit review starts, while fixes to commits you’ve already reviewed stay separate. Zoo HR adds a quick 5 Whys when an agent gets something wrong.
-* Zoo 4.0 (beta 1) rebuilds Zoo on top of Panel (which you can use on its own for both coding and non-coding work), with cross-model advisors vetting the plan, every subtask and the final result. It adds Epic Mode for steering several specs in one conversation while agents build what’s already approved, plus automatic closeout that squashes and preps commits in the background before guided human review. You get an interactive walkthrough for UI changes, major and minor decisions and consequences one by one, and as many commits as you actually feel like inspecting.
+* Zoo 4.0 rebuilds Zoo on top of Panel, which you can also use on its own for coding and non-coding work. Advisors on different models (Astra high, Opus xhigh and Neon high by default) replace uber-reviews and vet the plan, every subtask and the final result. They read your original request before the draft, and one of them looks for what the plan would still miss and what doesn’t belong. Adds Epic Mode for steering several specs in one conversation, guided human review that brings you decisions and consequences one by one before the commits, interactive walkthroughs of UI changes, automatic closeout that squashes and preps commits in the background, shareable outside-research notes in `~/.zoo/research/`, and a quick 5 Whys in Zoo HR when an agent gets something wrong. Drops proposal files, the `terse` skill and the install scripts. Your agent installs Zoo now.
 * Zoo 3.4 adds code summaries and surprise detection pre-alpha — descriptions that recognize patterns, fold related changes, omit boilerplate and mark controversial or unexpected items — plus shorter specs suitable for voice-based reviews, Zoo Revision to keep simple revisions running through Zoo, more support for automated monitoring, and uber-reviews that no longer implicitly include the initiating agent.
 * Zoo 3.3 tweaks the spec file format to enable automated monitoring and solve a few issues encountered in practice, and adds OpenCode uber-review command lines for GLM and DeepSeek in addition to Gemini.
 * Zoo 3.2 replaces tiered check agents with scout-driven scripted reviews, adds Zoo Tweak Reviews, Zoo Final Uberreview and Zoo Undo Change, supports personal overrides through `$ZOO_LOCAL_MD`, makes uber-reviews sticky, adds OpenCode/Gemini support and failed-agent retries, improves review recommendations and compatibility checks, centralizes review configuration, shares skills between Claude and Codex, and improves terse writing, spec walkthroughs, screenshots and metadata preservation.
